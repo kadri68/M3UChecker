@@ -1,0 +1,28 @@
+# مخرجات البناء
+build/
+app/build/
+.gradle/
+local.properties
+
+# Android SDK المحمّل محلياً للبناء هنا
+.android-sdk/
+
+# ملفات مؤقتة ومخرجات الاختبار
+.tmp/
+
+# مخرجات البناء المُتجاهَلة، مع استثناء الـAPK الموزّع
+*.apk
+*.aab
+!dist/M3UChecker.apk
+
+# مفاتيح التوقيع
+*.jks
+*.keystore
+keystore.properties
+
+# نظام التشغيل
+.DS_Store
+
+# كاش بايثون
+__pycache__/
+*.pyc

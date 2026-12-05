@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فاحص M3U</string>
+
+    <string name="title">فحص قوائم M3U وتمييز الروابط العاملة</string>
+    <string name="hint_paste">الصق محتوى قائمة M3U هنا…</string>
+
+    <string name="btn_pick_file">اختيار ملف M3U</string>
+    <string name="btn_paste">لصق</string>
+    <string name="btn_scan">فحص</string>
+    <string name="btn_scan_text">فحص النص</string>
+    <string name="btn_export">تصدير العاملة فقط</string>
+
+    <string name="status_pending">قيد الفحص…</string>
+    <string name="status_working">يعمل</string>
+    <string name="status_broken">لا يعمل</string>
+    <string name="status_unsupported">غير قابل للفحص</string>
+
+    <string name="summary_idle">لم يتم الفحص بعد</string>
+    <string name="summary_running">جارٍ الفحص… %1$d/%2$d</string>
+    <string name="summary_done">اكتمل: يعمل %1$d، لا يعمل %2$d، غير قابل للفحص %3$d (الإجمالي %4$d)</string>
+
+    <string name="msg_no_entries">لم يُعثر على أي روابط في القائمة</string>
+    <string name="msg_no_working">لا توجد روابط عاملة للتصدير</string>
+    <string name="msg_exported">تم تصدير القائمة العاملة</string>
+    <string name="msg_read_error">تعذّر قراءة الملف</string>
+    <string name="msg_export_error">تعذّر التصدير</string>
+    <string name="msg_clipboard_empty">الحافظة فارغة</string>
+    <string name="msg_running">الفحص جارٍ بالفعل</string>
+</resources>
