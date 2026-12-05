@@ -27,3 +27,6 @@ keystore.properties
 # كاش بايثون
 __pycache__/
 *.pyc
+
+# توقيعات APK v4
+*.idsig
