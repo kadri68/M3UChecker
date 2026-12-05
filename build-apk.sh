@@ -12,6 +12,11 @@ BUILD="$PROJ/.tmp/apk-build"
 OUT="${1:-$PROJ/.tmp/m3uchecker.apk}"
 KEYSTORE="$PROJ/.tmp/debug.keystore"
 
+# اجعل OUT مطلقاً (لأن الحزم يجري داخل مجلد بناء مختلف)
+OUT_DIR="$(dirname "$OUT")"
+mkdir -p "$OUT_DIR"
+OUT="$(cd "$OUT_DIR" && pwd)/$(basename "$OUT")"
+
 MIN_SDK=24
 TARGET_SDK=34
 

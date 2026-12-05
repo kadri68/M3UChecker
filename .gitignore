@@ -14,6 +14,7 @@ local.properties
 *.apk
 *.aab
 !dist/M3UChecker.apk
+!dist/M3UChecker-trial.apk
 
 # مفاتيح التوقيع
 *.jks
