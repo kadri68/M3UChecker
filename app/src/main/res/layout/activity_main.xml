@@ -14,15 +14,15 @@
         android:orientation="vertical"
         android:padding="12dp">
 
-        <!-- شريط عنوان مخصص -->
+        <!-- شريط عنوان نظيف (بدون خلفية متدرجة ضخمة) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:background="@drawable/bg_header"
-            android:padding="14dp"
-            android:layout_marginBottom="12dp">
+            android:background="@color/surface"
+            android:padding="12dp"
+            android:layout_marginBottom="10dp">
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -34,43 +34,40 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/app_name"
-                    android:textColor="@color/on_primary"
+                    android:textColor="@color/text_primary"
                     android:textSize="20sp"
-                    android:fontFamily="sans-serif-medium" />
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:hyphenationFrequency="none" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/subtitle"
-                    android:textColor="@color/on_primary"
+                    android:textColor="@color/text_secondary"
                     android:textSize="12sp"
-                    android:alpha="0.85" />
+                    android:maxLines="2"
+                    android:hyphenationFrequency="none" />
             </LinearLayout>
 
-            <!-- زر تبديل اللغة الفوري -->
+            <!-- زر تبديل اللغة السريع -->
             <Button android:id="@+id/btnLang"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/btn_language" android:textColor="@color/on_primary"
-                android:background="@drawable/btn_header_ghost"
+                android:text="@string/btn_language" android:textColor="@color/primary"
+                android:background="@drawable/btn_secondary"
                 android:fontFamily="sans-serif-medium" android:minWidth="44dp"
+                android:layout_marginEnd="8dp"
                 android:contentDescription="@string/settings_language" />
 
-            <Button android:id="@+id/btnDeveloper" style="@style/AppButtonDeveloper"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/btn_developer" android:drawableStart="@drawable/ic_info"
-                android:drawableTint="@color/on_primary" android:layout_marginEnd="4dp" />
-
-            <Button android:id="@+id/btnXtream"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/btn_xtream_open" android:drawableStart="@drawable/ic_xtream"
-                android:drawableTint="@color/on_primary" android:textColor="@color/on_primary"
-                android:background="@android:color/transparent" android:fontFamily="sans-serif-medium" />
-
-            <Button android:id="@+id/btnSettings"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="@string/btn_settings" android:drawableStart="@drawable/ic_settings"
-                android:drawableTint="@color/on_primary" android:textColor="@color/on_primary"
-                android:background="@android:color/transparent" />
+            <!-- قائمة منسدلة -->
+            <Button android:id="@+id/btnMenu"
+                android:layout_width="44dp" android:layout_height="44dp"
+                android:background="@drawable/btn_header_ghost"
+                android:drawableStart="@drawable/ic_menu"
+                android:drawableTint="@color/text_primary"
+                android:minWidth="44dp" android:minHeight="44dp"
+                android:contentDescription="@string/menu_more" />
         </LinearLayout>
 
         <!-- بطاقة المصدر -->

@@ -17,6 +17,7 @@
     <string name="btn_load_url">Load &amp; scan URL</string>
     <string name="btn_export">Export working only</string>
     <string name="btn_copy_working">Copy working only</string>
+    <string name="menu_more">More options</string>
     <string name="btn_settings">Settings</string>
     <string name="btn_clear">Clear</string>
     <string name="btn_exit">Exit</string>
@@ -31,7 +32,7 @@
     <string name="developer_phone">0662692987</string>
     <string name="btn_send_email">Send email</string>
     <string name="btn_close">Close</string>
-    <string name="btn_smart_paste">Smart paste &amp; multi-check</string>
+    <string name="btn_smart_paste">Smart paste</string>
     <string name="btn_language">ع/EN</string>
     <string name="smartpaste_title">Smart paste &amp; multi-check</string>
     <string name="smartpaste_hint_short">Paste any large text: multiple Xtream servers, M3U/M3U Plus links, stream URLs…</string>

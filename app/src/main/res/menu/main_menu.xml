@@ -1,0 +1,7 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/menu_lang" android:title="@string/settings_language" android:icon="@drawable/ic_language" />
+    <item android:id="@+id/menu_smart" android:title="@string/btn_smart_paste" android:icon="@drawable/ic_paste" />
+    <item android:id="@+id/menu_xtream" android:title="@string/btn_xtream_open" android:icon="@drawable/ic_xtream" />
+    <item android:id="@+id/menu_settings" android:title="@string/settings_title" android:icon="@drawable/ic_settings" />
+    <item android:id="@+id/menu_developer" android:title="@string/btn_developer" android:icon="@drawable/ic_info" />
+</menu>

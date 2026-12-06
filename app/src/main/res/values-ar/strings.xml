@@ -17,6 +17,7 @@
     <string name="btn_load_url">تحميل وفحص الرابط</string>
     <string name="btn_export">تصدير العاملة فقط</string>
     <string name="btn_copy_working">نسخ العاملة فقط</string>
+    <string name="menu_more">خيارات أخرى</string>
     <string name="btn_settings">الإعدادات</string>
     <string name="btn_clear">مسح</string>
     <string name="btn_exit">خروج</string>
@@ -31,7 +32,7 @@
     <string name="developer_phone">0662692987</string>
     <string name="btn_send_email">إرسال بريد</string>
     <string name="btn_close">إغلاق</string>
-    <string name="btn_smart_paste">لصق ذكي وفحص متعدد</string>
+    <string name="btn_smart_paste">لصق ذكي</string>
     <string name="btn_language">ع/EN</string>
     <string name="smartpaste_title">لصق ذكي وفحص متعدد</string>
     <string name="smartpaste_hint_short">الصق أي نص كبير: عدة سيرفرات Xtream، روابط M3U/M3U Plus، روابط بث…</string>

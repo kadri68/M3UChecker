@@ -82,11 +82,9 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.btnScanText).setOnClickListener(v -> scanText(editInput.getText().toString(), null));
         findViewById(R.id.btnLoadUrl).setOnClickListener(v -> loadUrlAndScan());
         findViewById(R.id.btnExport).setOnClickListener(v -> exportWorking());
-        findViewById(R.id.btnSettings).setOnClickListener(v -> startActivityForResult(new Intent(this, SettingsActivity.class), REQ_SETTINGS));
-        findViewById(R.id.btnXtream).setOnClickListener(v -> openXtream());
+        findViewById(R.id.btnMenu).setOnClickListener(this::showMenu);
         findViewById(R.id.btnClear).setOnClickListener(v -> clearAll());
         findViewById(R.id.btnExit).setOnClickListener(v -> exitApp());
-        findViewById(R.id.btnDeveloper).setOnClickListener(v -> showDeveloper());
         findViewById(R.id.btnLang).setOnClickListener(v -> toggleLanguage());
         findViewById(R.id.btnSmartPaste).setOnClickListener(v -> startActivity(new android.content.Intent(this, SmartPasteActivity.class)));
         findViewById(R.id.btnCopyWorking).setOnClickListener(v -> copyWorking());
@@ -175,6 +173,22 @@ public class MainActivity extends BaseActivity {
     private void exitApp() {
         shutdownPool();
         finishAffinity();
+    }
+
+    /** القائمة المنسدلة العلوية. */
+    private void showMenu(View anchor) {
+        android.widget.PopupMenu popup = new android.widget.PopupMenu(this, anchor);
+        popup.inflate(R.menu.main_menu);
+        popup.setOnMenuItemClickListener(item -> {
+            int id = item.getItemId();
+            if (id == R.id.menu_lang) { toggleLanguage(); return true; }
+            if (id == R.id.menu_smart) { startActivity(new android.content.Intent(this, SmartPasteActivity.class)); return true; }
+            if (id == R.id.menu_xtream) { openXtream(); return true; }
+            if (id == R.id.menu_settings) { startActivityForResult(new Intent(this, SettingsActivity.class), REQ_SETTINGS); return true; }
+            if (id == R.id.menu_developer) { showDeveloper(); return true; }
+            return false;
+        });
+        popup.show();
     }
 
     /** زر تبديل اللغة فوراً بين العربية والإنجليزية. */
