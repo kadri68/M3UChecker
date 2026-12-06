@@ -36,6 +36,13 @@
         <android.widget.Spinner android:id="@+id/spFont" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="4dp" />
 
+        <!-- نوع الخط -->
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/settings_font_family" android:textStyle="bold" android:textColor="@color/text_primary"
+            android:layout_marginTop="14dp" />
+        <android.widget.Spinner android:id="@+id/spFontFamily" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="4dp" />
+
         <!-- المهلة -->
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:text="@string/settings_timeout" android:textStyle="bold" android:textColor="@color/text_primary"

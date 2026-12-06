@@ -15,6 +15,7 @@
     <string name="btn_scan_text">فحص النص</string>
     <string name="btn_load_url">تحميل وفحص الرابط</string>
     <string name="btn_export">تصدير العاملة فقط</string>
+    <string name="btn_copy_working">نسخ العاملة فقط</string>
     <string name="btn_settings">الإعدادات</string>
     <string name="btn_clear">مسح</string>
     <string name="btn_exit">خروج</string>
@@ -24,8 +25,25 @@
     <string name="developer_name">الأستاذ محمد قادري</string>
     <string name="developer_email_label">البريد الإلكتروني:</string>
     <string name="developer_email">kadri68@gmail.com</string>
+    <string name="developer_position">أستاذ مادة الفيزياء - ثانوية محمد الأخضر فيلالي، ولاية غرداية - الجزائر</string>
+    <string name="developer_phone_label">الهاتف:</string>
+    <string name="developer_phone">0662692987</string>
     <string name="btn_send_email">إرسال بريد</string>
     <string name="btn_close">إغلاق</string>
+    <string name="btn_smart_paste">لصق ذكي وفحص متعدد</string>
+    <string name="btn_language">ع/EN</string>
+    <string name="smartpaste_title">لصق ذكي وفحص متعدد</string>
+    <string name="smartpaste_hint_short">الصق أي نص كبير: عدة سيرفرات Xtream، روابط M3U/M3U Plus، روابط بث…</string>
+    <string name="smartpaste_hint">الصق السيرفرات/الحسابات…</string>
+    <string name="smartpaste_channels">%1$d قناة</string>
+    <string name="smartpaste_active_channels">%1$d قناة فعالة</string>
+    <string name="smartpaste_counts">تم فحص %1$d/%2$d • شغّال %3$d • معطّل %4$d</string>
+    <string name="settings_font_family">نوع الخط</string>
+    <string name="font_sans">سانس واضح</string>
+    <string name="font_family_medium">سانس متوسط</string>
+    <string name="font_serif">سيريف</string>
+    <string name="font_mono">أحادي المسافة</string>
+    <string name="font_light">سانس خفيف</string>
 
     <string name="status_pending">قيد الفحص…</string>
     <string name="status_working">يعمل</string>

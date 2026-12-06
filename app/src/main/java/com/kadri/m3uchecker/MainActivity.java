@@ -89,6 +89,9 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.btnClear).setOnClickListener(v -> clearAll());
         findViewById(R.id.btnExit).setOnClickListener(v -> exitApp());
         findViewById(R.id.btnDeveloper).setOnClickListener(v -> showDeveloper());
+        findViewById(R.id.btnLang).setOnClickListener(v -> toggleLanguage());
+        findViewById(R.id.btnSmartPaste).setOnClickListener(v -> startActivity(new android.content.Intent(this, SmartPasteActivity.class)));
+        findViewById(R.id.btnCopyWorking).setOnClickListener(v -> copyWorking());
 
         Intent incoming = getIntent();
         if (incoming != null && Intent.ACTION_VIEW.equals(incoming.getAction()) && incoming.getData() != null) {
@@ -176,10 +179,33 @@ public class MainActivity extends BaseActivity {
         finishAffinity();
     }
 
+    /** زر تبديل اللغة فوراً بين العربية والإنجليزية. */
+    private void toggleLanguage() {
+        String cur = Prefs.language(this);
+        boolean arabicNow;
+        if (Prefs.LANG_AR.equals(cur)) arabicNow = true;
+        else if (Prefs.LANG_EN.equals(cur)) arabicNow = false;
+        else arabicNow = new java.util.Locale(java.util.Locale.getDefault().getLanguage()).getLanguage().startsWith("ar");
+        Prefs.sp(this).edit().putString(Prefs.KEY_LANGUAGE, arabicNow ? Prefs.LANG_EN : Prefs.LANG_AR).apply();
+        recreate();
+    }
+
+    /** نسخ الروابط العاملة فقط إلى الحافظة. */
+    private void copyWorking() {
+        List<M3uEntry> working = collectWorking();
+        if (working.isEmpty()) { toast(getString(R.string.msg_no_working)); return; }
+        String content = PlaylistExporter.buildM3u(working);
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("m3u", content)); toast(getString(R.string.msg_exported)); }
+    }
+
     /** زر المطور. */
     private void showDeveloper() {
+        String ltrL = "\u202A", ltrR = "\u202C"; // تضمين LTR للأرقام/الحروف اللاتينية داخل النص العربي
         String info = getString(R.string.developer_name_label) + " " + getString(R.string.developer_name)
-                + "\n" + getString(R.string.developer_email_label) + " " + getString(R.string.developer_email);
+                + " (" + getString(R.string.developer_position) + ")"
+                + "\n" + getString(R.string.developer_email_label) + " " + ltrL + getString(R.string.developer_email) + ltrR
+                + "\n" + getString(R.string.developer_phone_label) + " " + ltrL + getString(R.string.developer_phone) + ltrR;
         new AlertDialog.Builder(this)
                 .setTitle(getString(R.string.developer_title))
                 .setMessage(info)

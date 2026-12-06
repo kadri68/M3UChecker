@@ -15,6 +15,7 @@
     <string name="btn_scan_text">Scan text</string>
     <string name="btn_load_url">Load &amp; scan URL</string>
     <string name="btn_export">Export working only</string>
+    <string name="btn_copy_working">Copy working only</string>
     <string name="btn_settings">Settings</string>
     <string name="btn_clear">Clear</string>
     <string name="btn_exit">Exit</string>
@@ -24,8 +25,25 @@
     <string name="developer_name">Prof. Mohamed Kadri</string>
     <string name="developer_email_label">Email:</string>
     <string name="developer_email">kadri68@gmail.com</string>
+    <string name="developer_position">Physics teacher - Mohamed El-Akhdar Villa High School, Ghardaia - Algeria</string>
+    <string name="developer_phone_label">Phone:</string>
+    <string name="developer_phone">0662692987</string>
     <string name="btn_send_email">Send email</string>
     <string name="btn_close">Close</string>
+    <string name="btn_smart_paste">Smart paste &amp; multi-check</string>
+    <string name="btn_language">ع/EN</string>
+    <string name="smartpaste_title">Smart paste &amp; multi-check</string>
+    <string name="smartpaste_hint_short">Paste any large text: multiple Xtream servers, M3U/M3U Plus links, stream URLs…</string>
+    <string name="smartpaste_hint">Paste servers/accounts…</string>
+    <string name="smartpaste_channels">%1$d channels</string>
+    <string name="smartpaste_active_channels">%1$d active channels</string>
+    <string name="smartpaste_counts">Checked %1$d/%2$d • working %3$d • broken %4$d</string>
+    <string name="settings_font_family">Font type</string>
+    <string name="font_sans">Clear sans</string>
+    <string name="font_family_medium">Medium sans</string>
+    <string name="font_serif">Serif</string>
+    <string name="font_mono">Monospace</string>
+    <string name="font_light">Light sans</string>
 
     <string name="status_pending">Checking…</string>
     <string name="status_working">Working</string>

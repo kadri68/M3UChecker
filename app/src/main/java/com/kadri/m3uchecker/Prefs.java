@@ -9,7 +9,8 @@ public final class Prefs {
 
     public static final String KEY_LANGUAGE = "language";   // system | ar | en
     public static final String KEY_THEME = "theme";          // system | light | dark
-    public static final String KEY_FONT = "font";            // small | medium | large | xlarge
+    public static final String KEY_FONT = "font";
+    public static final String KEY_FONT_FAMILY = "font_family";            // small | medium | large | xlarge
     public static final String KEY_TIMEOUT = "timeout_ms";   // int
     public static final String KEY_PARALLELISM = "parallelism"; // int
 
@@ -32,6 +33,7 @@ public final class Prefs {
 
     public static String language(Context c) { return sp(c).getString(KEY_LANGUAGE, LANG_SYSTEM); }
     public static String theme(Context c) { return sp(c).getString(KEY_THEME, THEME_SYSTEM); }
+    public static String fontFamily(Context c) { return sp(c).getString(KEY_FONT_FAMILY, "sans-serif"); }
     public static String font(Context c) { return sp(c).getString(KEY_FONT, "medium"); }
     public static int timeoutMs(Context c) { return sp(c).getInt(KEY_TIMEOUT, DEFAULT_TIMEOUT); }
     public static int parallelism(Context c) { return sp(c).getInt(KEY_PARALLELISM, DEFAULT_PARALLELISM); }

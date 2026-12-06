@@ -23,6 +23,7 @@ public final class CoreSelfTest {
         testExporter();
         testCheckerWithLocalServer();
         testXtream();
+        testSmartPaste();
 
         System.out.println("=====================================");
         System.out.println("النتيجة: نجح " + passed + "، فشل " + failed);
@@ -196,6 +197,31 @@ public final class CoreSelfTest {
         } catch (Exception e) {
             // تجاهل
         }
+    }
+
+    // ---------- Smart Paste ----------
+
+    private static void testSmartPaste() {
+        String blob =
+                "http://l1.example.com:8080/get.php?username=u1&password=p1&type=m3u_plus\n"
+                + "http://l2.example.com:8080/get.php?username=u2&password=p2&type=m3u\n"
+                + "list: http://cdn.example.com/list.m3u\n"
+                + "http://v.example.com/movie.mp4\n"
+                + "http://l3.example.com:25461\nUsername: user3\nPassword: pass3";
+        List<PastedServer> list = SmartPasteAnalyzer.extract(blob);
+        int x = 0, m = 0, s = 0;
+        for (PastedServer p : list) {
+            if (p.type == PastedType.XTREAM) x++;
+            else if (p.type == PastedType.M3U_URL) m++;
+            else s++;
+        }
+        check("SmartPaste Xtream >=3", x >= 3);
+        check("SmartPaste M3U", m >= 1);
+        check("SmartPaste STREAM", s >= 1);
+        check("SmartPaste موسوم user/pass",
+                list.stream().anyMatch(p -> p.type == PastedType.XTREAM && "user3".equals(p.username) && "pass3".equals(p.password)));
+        check("SmartPaste إزالة تكرار",
+                SmartPasteAnalyzer.extract("http://a.com/get.php?username=u&password=p http://a.com/get.php?username=u&password=p").size() == 1);
     }
 
     // ---------- Xtream ----------

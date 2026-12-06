@@ -1,0 +1,110 @@
+package com.kadri.m3uchecker.core;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * لصق ذكي: يستخرج من نص كبير عدة سيرفرات/حسابات دفعة واحدة.
+ * يستخرج: سيرفرات Xtream (رابط + اسم مستخدم + كلمة مرور، داخل الرابط أو بشكل موسوم)،
+ * روابط قوائم M3U/M3U8/M3U Plus، وروابط بث منفردة. نقية بلا Android.
+ */
+public final class SmartPasteAnalyzer {
+
+    private static final Pattern URL_PATTERN =
+            Pattern.compile("https?://[^\\s\"'<>\\\\]+", Pattern.CASE_INSENSITIVE);
+
+    private static final Pattern USER_LABEL = Pattern.compile(
+            "(?i)(?:user(?:name)?|login|u|اسم[_ ]?المستخدم|المستخدم)\\s*[:=]\\s*([^\\s,;|]+)");
+    private static final Pattern PASS_LABEL = Pattern.compile(
+            "(?i)(?:pass(?:word)?|pwd|p|كلمة[_ ]?(?:المرور|مرور)|الباسورد)\\s*[:=]\\s*([^\\s,;|]+)");
+
+    private SmartPasteAnalyzer() { }
+
+    public static List<PastedServer> extract(String blob) {
+        List<PastedServer> out = new ArrayList<>();
+        Set<String> seen = new LinkedHashSet<>();
+        if (blob == null || blob.trim().isEmpty()) return out;
+
+        // 1) الروابط داخل نص
+        Matcher urlMatcher = URL_PATTERN.matcher(blob);
+        List<String> urls = new ArrayList<>();
+        while (urlMatcher.find()) urls.add(cleanUrl(urlMatcher.group()));
+
+        String masked = URL_PATTERN.matcher(blob).replaceAll(" "); // إخفاء الروابط للبحث عن التسميات
+
+        // بيانات موسومة (label) لخارج الروابط
+        String labeledUser = firstGroup(USER_LABEL, masked);
+        String labeledPass = firstGroup(PASS_LABEL, masked);
+
+        for (String url : urls) {
+            // Xtream داخل الرابط
+            XtreamCredentials xc = XtreamSupport.detectFromUrl(url);
+            if (xc != null) {
+                add(out, seen, new PastedServer(PastedType.XTREAM, xc.server, xc.username, xc.password, null, url));
+                continue;
+            }
+            if (looksM3u(url)) {
+                add(out, seen, new PastedServer(PastedType.M3U_URL, null, null, null, url, url));
+            } else {
+                add(out, seen, new PastedServer(PastedType.STREAM_URL, null, null, null, url, url));
+            }
+        }
+
+        // 2) Xtream بشكل موسوم خارج الرابط (سيرفر + user + pass)
+        if (labeledUser != null && labeledPass != null) {
+            // سيرفر = أول رابط ليس Xtream/M3U داخل قناع، أو نص يشبه host:port
+            String server = findServerUrl(urls, masked);
+            if (server != null) {
+                add(out, seen, new PastedServer(PastedType.XTREAM,
+                        XtreamSupport.normalizeServer(server), labeledUser, labeledPass, null, "labeled"));
+            }
+        }
+
+        return out;
+    }
+
+    // ---- أدوات ----
+
+    private static boolean looksM3u(String url) {
+        String u = url.toLowerCase();
+        return u.contains(".m3u") || u.contains("m3u8") || u.contains("m3u_plus")
+                || u.contains("type=m3u") || u.contains("get.php");
+    }
+
+    private static String findServerUrl(List<String> urls, String masked) {
+        for (String u : urls) {
+            if (XtreamSupport.detectFromUrl(u) == null && !looksM3u(u)) return u;
+            // سيرفر Xtream بلا بيانات: خذ جذره
+            if (u.toLowerCase().contains("get.php")) return XtreamSupport.normalizeServer(u);
+        }
+        // host:port مجرد في نص مقنّع
+        Matcher m = Pattern.compile("(?i)(https?://[^\\s]+|\\b[a-z0-9.-]+:\\d{2,5}\\b)").matcher(masked);
+        if (m.find()) return m.group(1);
+        return null;
+    }
+
+    private static String firstGroup(Pattern p, String s) {
+        Matcher m = p.matcher(s);
+        return m.find() ? m.group(1).trim() : null;
+    }
+
+    private static String cleanUrl(String url) {
+        String u = url.trim();
+        // إزالة ترقيم لاحق
+        while (!u.isEmpty()) {
+            char c = u.charAt(u.length() - 1);
+            if (c == '.' || c == ',' || c == ';' || c == '!' || c == '?' || c == ')' || c == ']' || c == '}' || c == '"' || c == '\'') {
+                u = u.substring(0, u.length() - 1);
+            } else break;
+        }
+        return u;
+    }
+
+    private static void add(List<PastedServer> out, Set<String> seen, PastedServer s) {
+        if (seen.add(s.key())) out.add(s);
+    }
+}

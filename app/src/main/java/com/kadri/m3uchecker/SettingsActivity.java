@@ -11,7 +11,7 @@ import android.widget.Toast;
 /** شاشة إعدادات التخصيص: اللغة، السمة، حجم الخط، المهلة، التوازي. */
 public class SettingsActivity extends BaseActivity {
 
-    private Spinner spLanguage, spTheme, spFont;
+    private Spinner spLanguage, spTheme, spFont, spFontFamily;
     private EditText etTimeout, etParallelism;
 
     @Override
@@ -22,6 +22,7 @@ public class SettingsActivity extends BaseActivity {
         spLanguage = findViewById(R.id.spLanguage);
         spTheme = findViewById(R.id.spTheme);
         spFont = findViewById(R.id.spFont);
+        spFontFamily = findViewById(R.id.spFontFamily);
         etTimeout = findViewById(R.id.etTimeout);
         etParallelism = findViewById(R.id.etParallelism);
         Button btnSave = findViewById(R.id.btnSave);
@@ -30,15 +31,19 @@ public class SettingsActivity extends BaseActivity {
         String[] themes = {getString(R.string.theme_system), getString(R.string.theme_light), getString(R.string.theme_dark)};
         String[] fonts = {getString(R.string.font_small), getString(R.string.font_medium),
                 getString(R.string.font_large), getString(R.string.font_xlarge)};
+        String[] fontFamilies = {getString(R.string.font_sans), getString(R.string.font_family_medium),
+                getString(R.string.font_serif), getString(R.string.font_mono), getString(R.string.font_light)};
 
         spLanguage.setAdapter(simpleAdapter(langs));
         spTheme.setAdapter(simpleAdapter(themes));
         spFont.setAdapter(simpleAdapter(fonts));
+        spFontFamily.setAdapter(simpleAdapter(fontFamilies));
 
         // اختيارات حالية
         spLanguage.setSelection(langIndex(Prefs.language(this)));
         spTheme.setSelection(themeIndex(Prefs.theme(this)));
         spFont.setSelection(fontIndex(Prefs.font(this)));
+        spFontFamily.setSelection(fontFamilyIndex(Prefs.fontFamily(this)));
         etTimeout.setText(String.valueOf(Prefs.timeoutMs(this)));
         etParallelism.setText(String.valueOf(Prefs.parallelism(this)));
 
@@ -65,6 +70,11 @@ public class SettingsActivity extends BaseActivity {
         int tp = spTheme.getSelectedItemPosition();
         if (tp == 1) themeVal = Prefs.THEME_LIGHT; else if (tp == 2) themeVal = Prefs.THEME_DARK;
         e.putString(Prefs.KEY_THEME, themeVal);
+
+        // نوع الخط
+        String[] familyVals = {"sans-serif", "sans-serif-medium", "serif", "monospace", "sans-serif-light"};
+        int ffp = spFontFamily.getSelectedItemPosition();
+        e.putString(Prefs.KEY_FONT_FAMILY, familyVals[Math.max(0, Math.min(ffp, familyVals.length - 1))]);
 
         // حجم الخط
         String[] fontVals = {"small", "medium", "large", "xlarge"};
@@ -106,6 +116,16 @@ public class SettingsActivity extends BaseActivity {
         if (Prefs.THEME_LIGHT.equals(v)) return 1;
         if (Prefs.THEME_DARK.equals(v)) return 2;
         return 0;
+    }
+
+    private int fontFamilyIndex(String v) {
+        switch (v) {
+            case "sans-serif-medium": return 1;
+            case "serif": return 2;
+            case "monospace": return 3;
+            case "sans-serif-light": return 4;
+            default: return 0;
+        }
     }
 
     private int fontIndex(String v) {
