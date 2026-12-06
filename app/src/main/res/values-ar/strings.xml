@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">فاحص M3U</string>
+    <string name="app_name">فاحص IPTV</string>
 
     <string name="title">فاحص قوائم M3U</string>
     <string name="subtitle">يميّز الروابط العاملة عن غير العاملة في قوائمك</string>
 
+    <string name="section_results">النتائج</string>
     <string name="section_source">المصدر</string>
     <string name="hint_paste">الصق محتوى قائمة M3U هنا…</string>
     <string name="hint_source_url">أو رابط القائمة (http/https، مثل get.php لسيرفر Xtream…)</string>
@@ -51,6 +52,7 @@
     <string name="status_unsupported">غير قابل للفحص</string>
 
     <string name="summary_idle">لم يتم الفحص بعد</string>
+    <string name="summary_live">الإجمالي %1$d • المفحوص %2$d • الشغال %3$d • المتوقف %4$d</string>
     <string name="summary_running">جارٍ الفحص… %1$d/%2$d</string>
     <string name="summary_done">اكتمل: يعمل %1$d، لا يعمل %2$d، غير قابل للفحص %3$d (الإجمالي %4$d)</string>
 

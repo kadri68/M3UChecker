@@ -1,198 +1,150 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- شاشة رئيسية متجاوبة وقابلة للتمرير بالكامل: لا يُقصّ أي زر أو بطاقة على الشاشات الصغيرة -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:fillViewport="true"
     android:background="@color/background"
     android:layoutDirection="locale"
-    android:textDirection="locale"
-    android:padding="12dp">
+    android:textDirection="locale">
 
-    <!-- شريط عنوان مخصص -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:background="@color/primary"
-        android:padding="14dp"
-        android:layout_marginBottom="12dp">
+        android:orientation="vertical"
+        android:padding="12dp">
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/app_name"
-                android:textColor="@color/on_primary"
-                android:textSize="20sp"
-                android:fontFamily="sans-serif-medium" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/subtitle"
-                android:textColor="@color/on_primary"
-                android:textSize="12sp"
-                android:alpha="0.85" />
-        </LinearLayout>
-
-        <Button
-            android:id="@+id/btnLang"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_language"
-            android:textColor="@color/on_primary"
-            android:background="@android:color/transparent"
-            android:fontFamily="sans-serif-medium"
-            android:minWidth="44dp" />
-
-        <Button
-            android:id="@+id/btnDeveloper"
-            style="@style/AppButtonDeveloper"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_developer" android:drawableStart="@drawable/ic_info" android:drawableTint="@color/on_primary"
-            android:layout_marginEnd="4dp" />
-
-        <Button
-            android:id="@+id/btnXtream"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_xtream_open" android:drawableStart="@drawable/ic_xtream" android:drawableTint="@color/on_primary"
-            android:textColor="@color/on_primary"
-            android:background="@android:color/transparent"
-            android:fontFamily="sans-serif-medium" />
-
-        <Button
-            android:id="@+id/btnSettings"
-            style="@style/AppButtonSecondary"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/btn_settings" android:drawableStart="@drawable/ic_settings" android:drawableTint="@color/on_primary"
-            android:background="@android:color/transparent"
-            android:textColor="@color/on_primary" />
-    </LinearLayout>
-
-    <!-- بطاقة المصدر -->
-    <LinearLayout style="@style/AppCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/section_source"
-            android:textStyle="bold"
-            android:textColor="@color/text_primary"
-            android:paddingBottom="6dp" />
-
-        <EditText
-            android:id="@+id/editInput"
-            style="@style/AppInput"
-            android:layout_width="match_parent"
-            android:layout_height="100dp"
-            android:gravity="top|start"
-            android:hint="@string/hint_paste"
-            android:inputType="textMultiLine"
-            android:scrollbars="vertical"
-            android:textSize="14sp" />
-
-        <EditText
-            android:id="@+id/editSourceUrl"
-            style="@style/AppInput"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/hint_source_url"
-            android:inputType="textUri"
-            android:singleLine="true"
-            android:layout_marginTop="8dp" />
-
+        <!-- شريط عنوان مخصص -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_marginTop="8dp">
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_header"
+            android:padding="14dp"
+            android:layout_marginBottom="12dp">
 
-            <Button android:id="@+id/btnPickFile" style="@style/AppButtonSecondary"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:text="@string/btn_pick_file" android:drawableStart="@drawable/ic_folder" android:drawableTint="@color/primary" android:textSize="12sp" />
-            <Button android:id="@+id/btnPaste" style="@style/AppButtonSecondary"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:text="@string/btn_paste" android:drawableStart="@drawable/ic_paste" android:drawableTint="@color/primary" android:textSize="12sp" android:layout_marginStart="6dp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="@color/on_primary"
+                    android:textSize="20sp"
+                    android:fontFamily="sans-serif-medium" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/subtitle"
+                    android:textColor="@color/on_primary"
+                    android:textSize="12sp"
+                    android:alpha="0.85" />
+            </LinearLayout>
+
+            <!-- زر تبديل اللغة الفوري -->
+            <Button android:id="@+id/btnLang"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/btn_language" android:textColor="@color/on_primary"
+                android:background="@drawable/btn_header_ghost"
+                android:fontFamily="sans-serif-medium" android:minWidth="44dp"
+                android:contentDescription="@string/settings_language" />
+
+            <Button android:id="@+id/btnDeveloper" style="@style/AppButtonDeveloper"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/btn_developer" android:drawableStart="@drawable/ic_info"
+                android:drawableTint="@color/on_primary" android:layout_marginEnd="4dp" />
+
+            <Button android:id="@+id/btnXtream"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/btn_xtream_open" android:drawableStart="@drawable/ic_xtream"
+                android:drawableTint="@color/on_primary" android:textColor="@color/on_primary"
+                android:background="@android:color/transparent" android:fontFamily="sans-serif-medium" />
+
+            <Button android:id="@+id/btnSettings"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/btn_settings" android:drawableStart="@drawable/ic_settings"
+                android:drawableTint="@color/on_primary" android:textColor="@color/on_primary"
+                android:background="@android:color/transparent" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="6dp">
+        <!-- بطاقة المصدر -->
+        <LinearLayout style="@style/AppCard"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
 
-            <Button android:id="@+id/btnScanText" style="@style/AppButton"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:text="@string/btn_scan_text" android:drawableStart="@drawable/ic_scan" />
-            <Button android:id="@+id/btnLoadUrl" style="@style/AppButton"
-                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                android:text="@string/btn_load_url" android:drawableStart="@drawable/ic_search" android:layout_marginStart="6dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/section_source" android:textStyle="bold"
+                android:textColor="@color/text_primary" android:paddingBottom="6dp" />
+
+            <!-- لصق ذكي: نص كبير يحتوي عدة سيرفرات/حسابات أو روابط -->
+            <EditText android:id="@+id/editInput" style="@style/AppInput"
+                android:layout_width="match_parent" android:layout_height="120dp"
+                android:gravity="top|start" android:hint="@string/hint_paste"
+                android:inputType="textMultiLine" android:scrollbars="vertical" android:textSize="14sp" />
+
+            <EditText android:id="@+id/editSourceUrl" style="@style/AppInput"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:hint="@string/hint_source_url" android:inputType="textUri"
+                android:singleLine="true" android:layout_marginTop="8dp" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="8dp">
+                <Button android:id="@+id/btnPickFile" style="@style/AppButtonSecondary"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/btn_pick_file" android:drawableStart="@drawable/ic_folder"
+                    android:drawableTint="@color/primary" android:textSize="12sp" />
+                <Button android:id="@+id/btnPaste" style="@style/AppButtonSecondary"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/btn_paste" android:drawableStart="@drawable/ic_paste"
+                    android:drawableTint="@color/primary" android:textSize="12sp" android:layout_marginStart="6dp" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="6dp">
+                <Button android:id="@+id/btnScanText" style="@style/AppButton"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/btn_scan_text" android:drawableStart="@drawable/ic_scan" />
+                <Button android:id="@+id/btnLoadUrl" style="@style/AppButton"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/btn_load_url" android:drawableStart="@drawable/ic_search" android:layout_marginStart="6dp" />
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
 
-    <!-- ملخّص + تقدّم + تصدير -->
-    <LinearLayout style="@style/AppCard"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        <!-- ملخّص + تقدّم + تصدير -->
+        <LinearLayout style="@style/AppCard" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/tvSummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/summary_idle" android:textColor="@color/text_primary" android:textSize="13sp" android:paddingBottom="6dp" />
+            <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" />
+            <Button android:id="@+id/btnExport" style="@style/AppButtonSecondary"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/btn_export" android:drawableStart="@drawable/ic_export"
+                android:drawableTint="@color/primary" android:layout_marginTop="8dp" />
+        </LinearLayout>
 
-        <TextView android:id="@+id/tvSummary"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/summary_idle" android:textColor="@color/text_primary"
-            android:textSize="13sp" android:paddingBottom="6dp" />
+        <!-- لصق ذكي + نسخ العاملة -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+            <Button android:id="@+id/btnSmartPaste" style="@style/AppButtonSecondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/btn_smart_paste" android:drawableStart="@drawable/ic_paste" android:drawableTint="@color/primary" android:textSize="13sp" />
+            <Button android:id="@+id/btnCopyWorking" style="@style/AppButtonSecondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/btn_copy_working" android:layout_marginStart="8dp" android:drawableStart="@drawable/ic_copy" android:drawableTint="@color/primary" android:textSize="13sp" />
+        </LinearLayout>
 
-        <ProgressBar android:id="@+id/progress"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:max="100" android:progress="0" />
+        <!-- نتائج الفحص (داخل نفس التمرير، لا تداخل) -->
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/section_results" android:textStyle="bold" android:textColor="@color/text_primary"
+            android:paddingTop="12dp" android:paddingBottom="6dp" />
+        <LinearLayout android:id="@+id/listStreams" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
 
-        <Button android:id="@+id/btnExport" style="@style/AppButtonSecondary"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/btn_export" android:drawableStart="@drawable/ic_export" android:drawableTint="@color/primary" android:layout_marginTop="8dp" />
-    </LinearLayout>
-
-    <!-- قائمة النتائج -->
-    <ListView android:id="@+id/listStreams"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:divider="@color/divider"
-        android:dividerHeight="1dp"
-        android:cacheColorHint="@android:color/transparent" />
-
-    <!-- لصق ذكي + نسخ العاملة -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
-        <Button android:id="@+id/btnSmartPaste" style="@style/AppButtonSecondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/btn_smart_paste" android:drawableStart="@drawable/ic_paste" android:drawableTint="@color/primary" android:textSize="13sp" />
-        <Button android:id="@+id/btnCopyWorking" style="@style/AppButtonSecondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/btn_copy_working" android:layout_marginStart="8dp" android:drawableStart="@drawable/ic_copy" android:drawableTint="@color/primary" android:textSize="13sp" />
-    </LinearLayout>
-
-    <!-- شريط أسفل: مسح + خروج -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:layout_marginTop="10dp">
-
-        <Button android:id="@+id/btnClear" style="@style/AppButtonClear"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:text="@string/btn_clear" android:drawableStart="@drawable/ic_clear" />
-
-        <Button android:id="@+id/btnExit" style="@style/AppButtonExit"
-            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-            android:text="@string/btn_exit" android:drawableStart="@drawable/ic_exit" android:layout_marginStart="8dp" />
+        <!-- شريط أسفل: مسح + خروج -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="12dp">
+            <Button android:id="@+id/btnClear" style="@style/AppButtonClear" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/btn_clear" android:drawableStart="@drawable/ic_clear" />
+            <Button android:id="@+id/btnExit" style="@style/AppButtonExit" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/btn_exit" android:drawableStart="@drawable/ic_exit" android:layout_marginStart="8dp" />
+        </LinearLayout>
 
     </LinearLayout>
-
-</LinearLayout>
+</ScrollView>

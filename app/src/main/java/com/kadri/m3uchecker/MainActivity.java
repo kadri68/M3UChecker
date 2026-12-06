@@ -13,7 +13,9 @@ import android.os.Looper;
 import android.text.TextUtils;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ListView;
+import android.widget.LinearLayout;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -51,10 +53,9 @@ public class MainActivity extends BaseActivity {
     private EditText editSourceUrl;
     private TextView tvSummary;
     private ProgressBar progress;
-    private ListView listStreams;
+    private LinearLayout listStreams;
 
     private final List<Row> rows = new ArrayList<>();
-    private StreamAdapter adapter;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ExecutorService pool;
@@ -75,9 +76,6 @@ public class MainActivity extends BaseActivity {
         tvSummary = findViewById(R.id.tvSummary);
         progress = findViewById(R.id.progress);
         listStreams = findViewById(R.id.listStreams);
-
-        adapter = new StreamAdapter(this, rows);
-        listStreams.setAdapter(adapter);
 
         findViewById(R.id.btnPickFile).setOnClickListener(v -> pickM3uFile());
         findViewById(R.id.btnPaste).setOnClickListener(v -> pasteFromClipboard());
@@ -169,7 +167,7 @@ public class MainActivity extends BaseActivity {
         completed.set(0);
         progress.setProgress(0);
         progress.setMax(100);
-        adapter.notifyDataSetChanged();
+        renderResults();
         updateSummary();
     }
 
@@ -297,14 +295,14 @@ public class MainActivity extends BaseActivity {
         completed.set(0);
 
         if (entries.isEmpty()) {
-            adapter.notifyDataSetChanged();
+            renderResults();
             updateSummary();
             toast(getString(R.string.msg_no_entries));
             return;
         }
 
         for (M3uEntry e : entries) rows.add(new Row(e));
-        adapter.notifyDataSetChanged();
+        renderResults();
 
         scanning = true;
         progress.setMax(entries.size());
@@ -323,7 +321,7 @@ public class MainActivity extends BaseActivity {
                 catch (Throwable t) { result = new CheckResult(StreamStatus.BROKEN, -1, row.entry.getUrl(), 0, String.valueOf(t)); }
                 row.result = result;
                 int done = completed.incrementAndGet();
-                mainHandler.post(() -> { adapter.notifyDataSetChanged(); progress.setProgress(done); updateSummary(); });
+                mainHandler.post(() -> { renderResults(); progress.setProgress(done); updateSummary(); });
             });
         }
 
@@ -332,7 +330,7 @@ public class MainActivity extends BaseActivity {
             current.shutdown();
             try { current.awaitTermination(10, TimeUnit.MINUTES); } catch (InterruptedException ignored) { }
             scanning = false;
-            mainHandler.post(() -> { adapter.notifyDataSetChanged(); updateSummary(); });
+            mainHandler.post(() -> { renderResults(); updateSummary(); });
         }).start();
     }
 
@@ -348,7 +346,7 @@ public class MainActivity extends BaseActivity {
                 case UNSUPPORTED: unsupported++; break;
             }
         }
-        if (scanning) tvSummary.setText(getString(R.string.summary_running, completed.get(), total));
+        if (scanning) tvSummary.setText(getString(R.string.summary_live, total, completed.get(), working, broken + unsupported));
         else if (total == 0) tvSummary.setText(getString(R.string.summary_idle));
         else tvSummary.setText(getString(R.string.summary_done, working, broken, unsupported, total));
     }
@@ -382,6 +380,18 @@ public class MainActivity extends BaseActivity {
             out.flush();
             toast(getString(R.string.msg_exported));
         } catch (Exception e) { toast(getString(R.string.msg_export_error)); }
+    }
+
+    /** إعادة رسم النتائج داخل حاوية قابلة للتمرير. */
+    private void renderResults() {
+        if (listStreams == null) return;
+        listStreams.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (Row r : rows) {
+            View v = inflater.inflate(R.layout.item_stream, listStreams, false);
+            StreamAdapter.bind(this, v, r);
+            listStreams.addView(v);
+        }
     }
 
     private void toast(String msg) { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show(); }

@@ -22,6 +22,11 @@ public final class SmartPasteAnalyzer {
     private static final Pattern PASS_LABEL = Pattern.compile(
             "(?i)(?:pass(?:word)?|pwd|p|كلمة[_ ]?(?:المرور|مرور)|الباسورد)\\s*[:=]\\s*([^\\s,;|]+)");
 
+    private static final Pattern HOST_LABEL = Pattern.compile(
+            "(?im)(?:host|server|url|address|سيرفر|الخادم|السيرفر|العنوان|رابط)\\s*[:=]\\s*(https?://[^\\s,;|]+|[a-z0-9.-]+)");
+    private static final Pattern PORT_LABEL = Pattern.compile(
+            "(?im)(?:port|منفذ|المنفذ)\\s*[:=]\\s*(\\d{2,5})");
+
     private SmartPasteAnalyzer() { }
 
     public static List<PastedServer> extract(String blob) {
@@ -54,11 +59,19 @@ public final class SmartPasteAnalyzer {
             }
         }
 
-        // 2) Xtream بشكل موسوم خارج الرابط (سيرفر + user + pass)
+        // 2) Xtream بشكل موسوم خارج الرابط (سيرفر + user + pass)، مع Host/Port منفصلين
         if (labeledUser != null && labeledPass != null) {
-            // سيرفر = أول رابط ليس Xtream/M3U داخل قناع، أو نص يشبه host:port
             String server = findServerUrl(urls, masked);
+            // ادمج Host + Port منفصلين إن وُجدا
+            String labeledHost = firstGroup(HOST_LABEL, masked);
+            String labeledPort = firstGroup(PORT_LABEL, masked);
+            if (server == null && labeledHost != null) server = labeledHost;
             if (server != null) {
+                if (labeledPort != null && !server.matches("(?i).*:\\d{2,5}.*") && !server.contains("/")) {
+                    server = server + ":" + labeledPort;
+                } else if (labeledPort != null && server.matches("(?i)https?://[^/:]+") ) {
+                    server = server + ":" + labeledPort;
+                }
                 add(out, seen, new PastedServer(PastedType.XTREAM,
                         XtreamSupport.normalizeServer(server), labeledUser, labeledPass, null, "labeled"));
             }

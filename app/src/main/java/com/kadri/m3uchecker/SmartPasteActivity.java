@@ -6,10 +6,11 @@ import android.content.Context;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ListView;
+import android.widget.LinearLayout;
+import android.view.LayoutInflater;
+import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -41,8 +42,7 @@ public class SmartPasteActivity extends BaseActivity {
     private EditText etBlob;
     private TextView tvCounts;
     private ProgressBar progress;
-    private ListView listResults;
-    private ArrayAdapter<String> resultsAdapter;
+    private LinearLayout listResults;
     private final List<String> results = new ArrayList<>();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final AtomicInteger checked = new AtomicInteger(0);
@@ -59,8 +59,6 @@ public class SmartPasteActivity extends BaseActivity {
         tvCounts = findViewById(R.id.tvCounts);
         progress = findViewById(R.id.progressBlob);
         listResults = findViewById(R.id.listResults);
-        resultsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, results);
-        listResults.setAdapter(resultsAdapter);
 
         Button paste = findViewById(R.id.btnPasteBlob);
         Button clear = findViewById(R.id.btnClearBlob);
@@ -80,7 +78,7 @@ public class SmartPasteActivity extends BaseActivity {
     }
 
     private void clearResults() {
-        results.clear(); resultsAdapter.notifyDataSetChanged();
+        results.clear(); renderResults();
         checked.set(0); working.set(0); broken.set(0);
         progress.setProgress(0); progress.setMax(100); tvCounts.setText("");
     }
@@ -103,7 +101,7 @@ public class SmartPasteActivity extends BaseActivity {
                 catch (Throwable t) { summary = header(src) + "\n❌ " + t; broken.incrementAndGet(); }
                 final String finalSummary = summary;
                 checked.incrementAndGet();
-                main.post(() -> { results.add(finalSummary); resultsAdapter.notifyDataSetChanged(); updateCounts(sources.size()); });
+                main.post(() -> { results.add(finalSummary); renderResults(); updateCounts(sources.size()); });
             }
             scanning = false;
             main.post(() -> updateCounts(sources.size()));
@@ -178,6 +176,27 @@ public class SmartPasteActivity extends BaseActivity {
     private String header(PastedServer src) {
         String type = src.type == PastedType.XTREAM ? "Xtream" : src.type == PastedType.M3U_URL ? "M3U" : "STREAM";
         return "[" + type + "] " + src.displayName();
+    }
+
+    /** نتائج منظمة داخل حاوية قابلة للتمرير. */
+    private void renderResults() {
+        if (listResults == null) return;
+        listResults.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (String r : results) {
+            TextView tv = new TextView(this);
+            tv.setText(r);
+            tv.setTextColor(getColor(R.color.text_primary));
+            tv.setTextSize(13);
+            int pad = (int) (10 * getResources().getDisplayMetrics().density);
+            tv.setPadding(pad, pad, pad, pad);
+            tv.setBackgroundColor(getColor(R.color.surface));
+            View divider = new View(this);
+            divider.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1));
+            divider.setBackgroundColor(getColor(R.color.divider));
+            listResults.addView(tv);
+            listResults.addView(divider);
+        }
     }
 
     private void updateCounts(int total) {

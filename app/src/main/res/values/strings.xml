@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">M3U Checker</string>
+    <string name="app_name">IPTV Checker</string>
 
     <string name="title">M3U playlist scanner</string>
     <string name="subtitle">Finds working vs broken links in your M3U lists</string>
 
+    <string name="section_results">Results</string>
     <string name="section_source">Source</string>
     <string name="hint_paste">Paste M3U content here…</string>
     <string name="hint_source_url">Or playlist URL (http/https, e.g. Xtream get.php…)</string>
@@ -51,6 +52,7 @@
     <string name="status_unsupported">Can’t check</string>
 
     <string name="summary_idle">Not scanned yet</string>
+    <string name="summary_live">Total %1$d • checked %2$d • working %3$d • stopped %4$d</string>
     <string name="summary_running">Scanning… %1$d/%2$d</string>
     <string name="summary_done">Done: working %1$d, broken %2$d, can’t check %3$d (total %4$d)</string>
 
