@@ -24,6 +24,8 @@ public final class CoreSelfTest {
         testCheckerWithLocalServer();
         testXtream();
         testSmartPaste();
+        testExpDate();
+        testScattered();
 
         System.out.println("=====================================");
         System.out.println("النتيجة: نجح " + passed + "، فشل " + failed);
@@ -222,6 +224,32 @@ public final class CoreSelfTest {
                 list.stream().anyMatch(p -> p.type == PastedType.XTREAM && "user3".equals(p.username) && "pass3".equals(p.password)));
         check("SmartPaste إزالة تكرار",
                 SmartPasteAnalyzer.extract("http://a.com/get.php?username=u&password=p http://a.com/get.php?username=u&password=p").size() == 1);
+    }
+
+    // ---------- exp_date ----------
+
+    private static void testExpDate() {
+        check("unix sec", XtreamSupport.parseExpDate("1735689600") == 1735689600000L);
+        check("unix ms", XtreamSupport.parseExpDate("1735689600000") == 1735689600000L);
+        check("null unlimited", XtreamSupport.parseExpDate("null") == -1);
+        check("empty unlimited", XtreamSupport.parseExpDate("") == -1);
+        check("0 unlimited", XtreamSupport.parseExpDate("0") == -1);
+        check("Unlimited unlimited", XtreamSupport.parseExpDate("Unlimited") == -1);
+        check("iso date", XtreamSupport.parseExpDate("2026-12-31") > 0);
+        check("iso datetime", XtreamSupport.parseExpDate("2026-12-31 23:59:59") > 0);
+        check("dd/MM/yyyy", XtreamSupport.parseExpDate("31/12/2026") > 0);
+        check("MM/dd/yyyy", XtreamSupport.parseExpDate("12/31/2026") > 0);
+        check("isUnlimited", XtreamSupport.isUnlimitedExp("0") && XtreamSupport.isUnlimitedExp(null) && !XtreamSupport.isUnlimitedExp("1735689600"));
+    }
+
+    private static void testScattered() {
+        java.util.List<PastedServer> a = SmartPasteAnalyzer.extract("x line.example.com:8080:u:p y");
+        check("host:port:user:pass", a.stream().anyMatch(p -> p.type == PastedType.XTREAM && "u".equals(p.username)));
+        java.util.List<PastedServer> b = SmartPasteAnalyzer.extract("line.example.com:8080|u|p");
+        check("host:port|user|pass", b.stream().anyMatch(p -> p.type == PastedType.XTREAM && "p".equals(p.password)));
+        java.util.List<PastedServer> c = SmartPasteAnalyzer.extract("line.example.com|8080|u|p");
+        check("host|port|user|pass", c.stream().anyMatch(p -> p.type == PastedType.XTREAM && p.server.contains("line.example.com:8080")));
+        check("scattered dedupe", SmartPasteAnalyzer.extract("h.example.com:8080:u:p h.example.com:8080:u:p").size() == 1);
     }
 
     // ---------- Xtream ----------

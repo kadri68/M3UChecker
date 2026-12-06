@@ -77,7 +77,39 @@ public final class SmartPasteAnalyzer {
             }
         }
 
+        // 3) صيغ مفصولة بنقطتين/أنابيب/فواصل: host:port:user:pass ، host:port|user|pass ، host|port|user|pass
+        for (PastedServer ps : extractSeparated(blob)) {
+            add(out, seen, ps);
+        }
+
         return out;
+    }
+
+    /** يستخرج حسابات بصيغ مفصولة داخل أسطر/أنابيب/فواصل. */
+    private static List<PastedServer> extractSeparated(String blob) {
+        List<PastedServer> out = new ArrayList<>();
+        // host:port:user:pass  (ليس رابطاً)
+        java.util.regex.Matcher m1 = java.util.regex.Pattern.compile(
+                "(?im)(?:^|[\\s|,])(?!https?://)([a-z0-9.-]+):(\\d{2,5}):([^\\s:|,/]+):([^\\s:|,/]+)")
+                .matcher(blob);
+        while (m1.find()) {
+            addSep(out, m1.group(1), m1.group(2), m1.group(3), m1.group(4));
+        }
+        // host:port|user|pass  أو  host|port|user|pass
+        java.util.regex.Matcher m2 = java.util.regex.Pattern.compile(
+                "(?im)(?:^|[\\s,])([a-z0-9.-]+)[:|](\\d{2,5})[:|]([^\\s:|,/]+)[:|]([^\\s:|,/]+)")
+                .matcher(blob);
+        while (m2.find()) {
+            addSep(out, m2.group(1), m2.group(2), m2.group(3), m2.group(4));
+        }
+        return out;
+    }
+
+    private static void addSep(List<PastedServer> out, String host, String port, String user, String pass) {
+        if (host == null || host.isEmpty() || user == null || pass == null) return;
+        if (host.startsWith("http")) return;
+        String server = XtreamSupport.normalizeServer(host + ":" + port);
+        out.add(new PastedServer(PastedType.XTREAM, server, user, pass, null, host + ":" + port + ":" + user));
     }
 
     // ---- أدوات ----

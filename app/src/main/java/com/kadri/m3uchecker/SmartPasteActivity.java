@@ -114,11 +114,10 @@ public class SmartPasteActivity extends BaseActivity {
             case XTREAM: {
                 XtreamInfo info = XtreamClient.query(src.server, src.username, src.password, timeout);
                 if (!info.reached) { broken.incrementAndGet(); sb.append("❌ ").append(getString(R.string.xtream_failed)).append(info.error); break; }
-                boolean active = info.authenticated
-                        && !"Expired".equalsIgnoreCase(info.status) && !"Banned".equalsIgnoreCase(info.status);
+                boolean active = info.active();
                 sb.append(active ? "✅ " : "❌ ").append(getString(R.string.xtream_status)).append(": ")
                         .append(info.status.isEmpty() ? getString(R.string.xtream_unknown) : info.status).append("\n");
-                if (info.expMillis < 0) {
+                if (info.noExpiry || info.expMillis < 0) {
                     sb.append(getString(R.string.xtream_no_expiry));
                 } else {
                     DateFormat fmt = DateFormat.getDateInstance(DateFormat.MEDIUM);

@@ -48,6 +48,8 @@
                 android:textColor="@color/text_primary" android:textSize="14sp" android:paddingTop="6dp" />
             <TextView android:id="@+id/tvDays" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:textColor="@color/accent" android:textStyle="bold" android:textSize="14sp" android:paddingTop="4dp" />
+            <TextView android:id="@+id/tvServer" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary" android:textSize="12sp" android:paddingTop="4dp" android:maxLines="2" android:hyphenationFrequency="none" />
             <TextView android:id="@+id/tvConn" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:textColor="@color/text_secondary" android:textSize="12sp" android:paddingTop="4dp" />
 

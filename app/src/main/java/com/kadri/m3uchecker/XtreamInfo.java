@@ -2,11 +2,28 @@ package com.kadri.m3uchecker;
 
 /** معلومات حساب Xtream المستخرجة من player_api.php. */
 public final class XtreamInfo {
-    public boolean reached;        // وصل الرد وتحليله
-    public boolean authenticated;  // auth==1
-    public String status = "";     // Active / Expired / Banned...
-    public long expMillis = -1;    // -1 = بلا انتهاء
+    // الحساب (user_info)
+    public boolean reached;          // وصل الرد وتحليله JSON بنجاح
+    public boolean authenticated;    // auth==1
+    public String status = "";       // Active / Expired / Banned...
+    public boolean noExpiry = true;  // بلا انتهاء (exp_date null/0/unlimited/فارغ)
+    public long expMillis = -1;      // -1 = بلا انتهاء؛ وإلا ميلي-ثانية Unix
+    public String rawExpDate = "";   // القيمة الخام لـ exp_date
     public String maxConnections = "";
     public String activeConnections = "";
-    public String error = "";
+    public String isTrial = "";
+    // معلومات السيرفر (server_info)
+    public String serverUrl = "";
+    public String serverPort = "";
+    public String serverProtocol = "";
+    public String timezone = "";
+    // تشخيص
+    public String error = "";        // سبب الفشل بوضوح
+
+    public boolean active() {
+        return authenticated
+                && !"Expired".equalsIgnoreCase(status)
+                && !"Banned".equalsIgnoreCase(status)
+                && !(!noExpiry && expMillis >= 0 && expMillis <= System.currentTimeMillis());
+    }
 }

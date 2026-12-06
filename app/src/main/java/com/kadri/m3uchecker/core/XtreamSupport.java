@@ -79,6 +79,54 @@ public final class XtreamSupport {
         return s;
     }
 
+    /** هل قيمة exp_date تعني "غير محدود/بلا انتهاء"؟ (null/فارغ/unlimited/never/0/-1) */
+    public static boolean isUnlimitedExp(String raw) {
+        if (raw == null) return true;
+        String v = raw.trim();
+        if (v.isEmpty()) return true;
+        String l = v.toLowerCase(java.util.Locale.ROOT);
+        if (l.equals("null") || l.equals("none") || l.equals("unlimited") || l.equals("never")
+                || l.equals("lifetime") || l.equals("n/a") || l.equals("-") || l.equals("0") || l.equals("-1")) {
+            return true;
+        }
+        // رقم صفري
+        try { return Long.parseLong(v) == 0L; } catch (NumberFormatException ignored) { }
+        return false;
+    }
+
+    /**
+     * يحوّل exp_date إلى ميلي-ثانية Unix؛ يعيد -1 إن لا انتهاء/غير محدود/غير قابل للتحليل.
+     * يدعم: Unix ثوانٍ (10 خانات)، Unix مللي (13 خانة)، أرقام نصية، وتواريخ نصية شائعة.
+     */
+    public static long parseExpDate(String raw) {
+        if (isUnlimitedExp(raw)) return -1;
+        String v = raw.trim();
+
+        // أرقام: Unix ثوانٍ أو مللي
+        try {
+            long num = Long.parseLong(v);
+            if (num <= 0) return -1;
+            // 10 خانات ~= ثوانٍ؛ 13+ ~= مللي
+            return num >= 1_000_000_000_000L ? num : num * 1000L;
+        } catch (NumberFormatException ignored) { }
+
+        // تواريخ نصية
+        String[] formats = {
+                "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd HH:mm:ss",
+                "yyyy-MM-dd", "yyyy/MM/dd HH:mm:ss", "yyyy/MM/dd",
+                "dd-MM-yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "dd.MM.yyyy"
+        };
+        for (String f : formats) {
+            try {
+                java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat(f, java.util.Locale.US);
+                fmt.setLenient(false);
+                java.util.Date d = fmt.parse(v);
+                if (d != null) return d.getTime();
+            } catch (java.text.ParseException ignored) { }
+        }
+        return -1; // غير قابل للتحليل
+    }
+
     /** الأيام المتبقية حتى انتهاء الصلاحية؛ -1 إن لا انتهاء. */
     public static long daysRemaining(long expDateMillis, long nowMillis) {
         if (expDateMillis < 0) return -1;
