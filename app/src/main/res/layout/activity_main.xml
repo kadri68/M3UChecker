@@ -42,6 +42,14 @@
         </LinearLayout>
 
         <Button
+            android:id="@+id/btnDeveloper"
+            style="@style/AppButtonDeveloper"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/btn_developer"
+            android:layout_marginEnd="4dp" />
+
+        <Button
             android:id="@+id/btnXtream"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -153,5 +161,22 @@
         android:divider="@color/divider"
         android:dividerHeight="1dp"
         android:cacheColorHint="@android:color/transparent" />
+
+    <!-- شريط أسفل: مسح + خروج -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="10dp">
+
+        <Button android:id="@+id/btnClear" style="@style/AppButtonClear"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/btn_clear" />
+
+        <Button android:id="@+id/btnExit" style="@style/AppButtonExit"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="@string/btn_exit" android:layout_marginStart="8dp" />
+
+    </LinearLayout>
 
 </LinearLayout>

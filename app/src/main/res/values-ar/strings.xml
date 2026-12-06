@@ -16,6 +16,16 @@
     <string name="btn_load_url">تحميل وفحص الرابط</string>
     <string name="btn_export">تصدير العاملة فقط</string>
     <string name="btn_settings">الإعدادات</string>
+    <string name="btn_clear">مسح</string>
+    <string name="btn_exit">خروج</string>
+    <string name="btn_developer">المطور</string>
+    <string name="developer_title">حول المطور</string>
+    <string name="developer_name_label">المطور:</string>
+    <string name="developer_name">الأستاذ محمد قادري</string>
+    <string name="developer_email_label">البريد الإلكتروني:</string>
+    <string name="developer_email">kadri68@gmail.com</string>
+    <string name="btn_send_email">إرسال بريد</string>
+    <string name="btn_close">إغلاق</string>
 
     <string name="status_pending">قيد الفحص…</string>
     <string name="status_working">يعمل</string>

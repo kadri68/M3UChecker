@@ -1,5 +1,6 @@
 package com.kadri.m3uchecker;
 
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentResolver;
@@ -85,6 +86,9 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.btnExport).setOnClickListener(v -> exportWorking());
         findViewById(R.id.btnSettings).setOnClickListener(v -> startActivityForResult(new Intent(this, SettingsActivity.class), REQ_SETTINGS));
         findViewById(R.id.btnXtream).setOnClickListener(v -> openXtream());
+        findViewById(R.id.btnClear).setOnClickListener(v -> clearAll());
+        findViewById(R.id.btnExit).setOnClickListener(v -> exitApp());
+        findViewById(R.id.btnDeveloper).setOnClickListener(v -> showDeveloper());
 
         Intent incoming = getIntent();
         if (incoming != null && Intent.ACTION_VIEW.equals(incoming.getAction()) && incoming.getData() != null) {
@@ -150,6 +154,47 @@ public class MainActivity extends BaseActivity {
                 mainHandler.post(() -> toast(getString(R.string.msg_load_error) + "\n" + e.getMessage()));
             }
         }).start();
+    }
+
+    /** زر المسح: يفرّغ المدخلات والنتائج. */
+    private void clearAll() {
+        editInput.setText("");
+        editSourceUrl.setText("");
+        shutdownPool();
+        scanning = false;
+        rows.clear();
+        completed.set(0);
+        progress.setProgress(0);
+        progress.setMax(100);
+        adapter.notifyDataSetChanged();
+        updateSummary();
+    }
+
+    /** زر الخروج: إغلاق التطبيق. */
+    private void exitApp() {
+        shutdownPool();
+        finishAffinity();
+    }
+
+    /** زر المطور. */
+    private void showDeveloper() {
+        String info = getString(R.string.developer_name_label) + " " + getString(R.string.developer_name)
+                + "\n" + getString(R.string.developer_email_label) + " " + getString(R.string.developer_email);
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.developer_title))
+                .setMessage(info)
+                .setPositiveButton(getString(R.string.btn_send_email), (d, w) -> {
+                    try {
+                        Intent mail = new Intent(Intent.ACTION_SENDTO,
+                                Uri.parse("mailto:" + getString(R.string.developer_email)));
+                        mail.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name));
+                        startActivity(mail);
+                    } catch (Exception e) {
+                        toast(getString(R.string.msg_load_error));
+                    }
+                })
+                .setNegativeButton(getString(R.string.btn_close), null)
+                .show();
     }
 
     private void openXtream() {

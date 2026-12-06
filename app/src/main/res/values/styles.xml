@@ -45,9 +45,12 @@
         <item name="android:background">@drawable/btn_primary</item>
         <item name="android:textColor">@color/on_primary</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:minHeight">48dp</item>
-        <item name="android:paddingLeft">14dp</item>
-        <item name="android:paddingRight">14dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">false</item>
     </style>
 
     <!-- زر ثانوي -->
@@ -55,9 +58,39 @@
         <item name="android:background">@drawable/btn_secondary</item>
         <item name="android:textColor">@color/primary</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- زر المسح (تحذيري) -->
+    <style name="AppButtonClear" parent="android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/btn_clear</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- زر الخروج -->
+    <style name="AppButtonExit" parent="android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/btn_exit</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- زر المطور -->
+    <style name="AppButtonDeveloper" parent="android:style/Widget.Material.Button">
+        <item name="android:background">@drawable/btn_developer</item>
+        <item name="android:textColor">@color/on_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:minHeight">48dp</item>
-        <item name="android:paddingLeft">14dp</item>
-        <item name="android:paddingRight">14dp</item>
     </style>
 
     <!-- بطاقة -->
