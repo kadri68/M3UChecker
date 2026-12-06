@@ -1,6 +1,5 @@
 package com.kadri.m3uchecker;
 
-import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.ContentResolver;
@@ -11,7 +10,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
@@ -25,33 +23,34 @@ import com.kadri.m3uchecker.core.M3uParser;
 import com.kadri.m3uchecker.core.PlaylistExporter;
 import com.kadri.m3uchecker.core.StreamChecker;
 import com.kadri.m3uchecker.core.StreamStatus;
+import com.kadri.m3uchecker.core.XtreamCredentials;
+import com.kadri.m3uchecker.core.XtreamSupport;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * الشاشة الرئيسية: تحميل قائمة M3U (ملف أو نص ملصق)، فحص كل رابط،
- * وعرض أيها يعمل وأيها لا يعمل، وتصدير العاملة فقط.
- */
-public class MainActivity extends Activity {
+/** الشاشة الرئيسية. */
+public class MainActivity extends BaseActivity {
 
     private static final int REQ_PICK_M3U = 1;
     private static final int REQ_EXPORT_M3U = 2;
+    private static final int REQ_SETTINGS = 3;
 
     private EditText editInput;
+    private EditText editSourceUrl;
     private TextView tvSummary;
     private ProgressBar progress;
     private ListView listStreams;
-    private Button btnExport;
 
     private final List<Row> rows = new ArrayList<>();
     private StreamAdapter adapter;
@@ -62,10 +61,8 @@ public class MainActivity extends Activity {
     private volatile boolean scanning = false;
 
     private final StreamChecker checker = new StreamChecker();
-    private static final int TIMEOUT_MS = StreamChecker.DEFAULT_TIMEOUT_MS;
-    private static final int MAX_PARALLEL = 8;
 
-    // ---------- دورة الحياة ----------
+    private XtreamCredentials lastXtream; // مرصود من آخر مصدر
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,10 +70,10 @@ public class MainActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         editInput = findViewById(R.id.editInput);
+        editSourceUrl = findViewById(R.id.editSourceUrl);
         tvSummary = findViewById(R.id.tvSummary);
         progress = findViewById(R.id.progress);
         listStreams = findViewById(R.id.listStreams);
-        btnExport = findViewById(R.id.btnExport);
 
         adapter = new StreamAdapter(this, rows);
         listStreams.setAdapter(adapter);
@@ -84,13 +81,21 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnPickFile).setOnClickListener(v -> pickM3uFile());
         findViewById(R.id.btnPaste).setOnClickListener(v -> pasteFromClipboard());
         findViewById(R.id.btnScanText).setOnClickListener(v -> scanText(editInput.getText().toString(), null));
-        btnExport.setOnClickListener(v -> exportWorking());
+        findViewById(R.id.btnLoadUrl).setOnClickListener(v -> loadUrlAndScan());
+        findViewById(R.id.btnExport).setOnClickListener(v -> exportWorking());
+        findViewById(R.id.btnSettings).setOnClickListener(v -> startActivityForResult(new Intent(this, SettingsActivity.class), REQ_SETTINGS));
+        findViewById(R.id.btnXtream).setOnClickListener(v -> openXtream());
 
-        // فتح ملف m3u عبر intent من مدير الملفات
         Intent incoming = getIntent();
         if (incoming != null && Intent.ACTION_VIEW.equals(incoming.getAction()) && incoming.getData() != null) {
             readFileIntoEditor(incoming.getData());
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // تطبيق التغييرات من الإعدادات عند العودة
     }
 
     @Override
@@ -99,17 +104,14 @@ public class MainActivity extends Activity {
         shutdownPool();
     }
 
-    // ---------- تحميل المدخل ----------
+    // ---------- المصدر ----------
 
     private void pickM3uFile() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
-        try {
-            startActivityForResult(intent, REQ_PICK_M3U);
-        } catch (Exception e) {
-            toast(getString(R.string.msg_read_error));
-        }
+        try { startActivityForResult(intent, REQ_PICK_M3U); }
+        catch (Exception e) { toast(getString(R.string.msg_read_error)); }
     }
 
     private void pasteFromClipboard() {
@@ -118,37 +120,65 @@ public class MainActivity extends Activity {
             ClipData clip = cm.getPrimaryClip();
             if (clip != null && clip.getItemCount() > 0) {
                 CharSequence text = clip.getItemAt(0).coerceToText(this);
-                if (!TextUtils.isEmpty(text)) {
-                    editInput.setText(text);
-                    return;
-                }
+                if (!TextUtils.isEmpty(text)) { editInput.setText(text); return; }
             }
         }
         toast(getString(R.string.msg_clipboard_empty));
+    }
+
+    /** تحميل قائمة M3U من رابط http/https (يشمل Xtream get.php) ثم الفحص. */
+    private void loadUrlAndScan() {
+        final String url = editSourceUrl.getText().toString().trim();
+        if (url.isEmpty()) { toast(getString(R.string.msg_empty_url)); return; }
+
+        // رصد Xtream من الرابط
+        XtreamCredentials xc = XtreamSupport.detectFromUrl(url);
+        if (xc != null) {
+            lastXtream = xc;
+            toast(getString(R.string.xtream_auto_detected));
+        }
+
+        new Thread(() -> {
+            try {
+                String text = httpGet(url, Prefs.timeoutMs(this));
+                String base = url;
+                mainHandler.post(() -> {
+                    editInput.setText(text);
+                    scanText(text, base);
+                });
+            } catch (Exception e) {
+                mainHandler.post(() -> toast(getString(R.string.msg_load_error) + "\n" + e.getMessage()));
+            }
+        }).start();
+    }
+
+    private void openXtream() {
+        Intent i = new Intent(this, XtreamActivity.class);
+        if (lastXtream != null) {
+            i.putExtra("server", lastXtream.server);
+            i.putExtra("username", lastXtream.username);
+            i.putExtra("password", lastXtream.password);
+        }
+        startActivity(i);
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_PICK_M3U && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            Uri uri = data.getData();
-            String text = readUriAsText(uri);
-            if (text != null) {
-                editInput.setText(text);
-                scanText(text, null);
-            } else {
-                toast(getString(R.string.msg_read_error));
-            }
+            String text = readUriAsText(data.getData());
+            if (text != null) { editInput.setText(text); scanText(text, null); }
+            else toast(getString(R.string.msg_read_error));
         } else if (requestCode == REQ_EXPORT_M3U && resultCode == RESULT_OK && data != null && data.getData() != null) {
             writeExport(data.getData());
+        } else if (requestCode == REQ_SETTINGS) {
+            recreate(); // تطبيق اللغة/السمة/حجم الخط الجديدة
         }
     }
 
     private void readFileIntoEditor(Uri uri) {
         String text = readUriAsText(uri);
-        if (text != null) {
-            editInput.setText(text);
-        }
+        if (text != null) editInput.setText(text);
     }
 
     private String readUriAsText(Uri uri) {
@@ -158,29 +188,38 @@ public class MainActivity extends Activity {
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             byte[] chunk = new byte[8192];
             int n;
-            while ((n = in.read(chunk)) != -1) {
-                buffer.write(chunk, 0, n);
-            }
+            while ((n = in.read(chunk)) != -1) buffer.write(chunk, 0, n);
             byte[] bytes = buffer.toByteArray();
-            // إزالة BOM إن وُجد
             int offset = 0;
-            if (bytes.length >= 3
-                    && (bytes[0] & 0xFF) == 0xEF && (bytes[1] & 0xFF) == 0xBB && (bytes[2] & 0xFF) == 0xBF) {
-                offset = 3;
-            }
+            if (bytes.length >= 3 && (bytes[0] & 0xFF) == 0xEF && (bytes[1] & 0xFF) == 0xBB && (bytes[2] & 0xFF) == 0xBF) offset = 3;
             return new String(bytes, offset, bytes.length - offset, StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return null;
-        }
+        } catch (Exception e) { return null; }
+    }
+
+    private static String httpGet(String url, int timeoutMs) throws Exception {
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        conn.setConnectTimeout(timeoutMs);
+        conn.setReadTimeout(timeoutMs);
+        conn.setRequestMethod("GET");
+        conn.setRequestProperty("User-Agent", "M3UChecker/1.0");
+        conn.setInstanceFollowRedirects(true);
+        try {
+            InputStream in = conn.getInputStream();
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            in.close();
+            byte[] bytes = out.toByteArray();
+            int offset = (bytes.length >= 3 && (bytes[0] & 0xFF) == 0xEF && (bytes[1] & 0xFF) == 0xBB && (bytes[2] & 0xFF) == 0xBF) ? 3 : 0;
+            return new String(bytes, offset, bytes.length - offset, StandardCharsets.UTF_8);
+        } finally { conn.disconnect(); }
     }
 
     // ---------- الفحص ----------
 
     private void scanText(String text, String baseUri) {
-        if (scanning) {
-            toast(getString(R.string.msg_running));
-            return;
-        }
+        if (scanning) { toast(getString(R.string.msg_running)); return; }
 
         List<M3uEntry> entries = M3uParser.parse(text, baseUri);
         rows.clear();
@@ -193,9 +232,7 @@ public class MainActivity extends Activity {
             return;
         }
 
-        for (M3uEntry e : entries) {
-            rows.add(new Row(e));
-        }
+        for (M3uEntry e : entries) rows.add(new Row(e));
         adapter.notifyDataSetChanged();
 
         scanning = true;
@@ -204,48 +241,31 @@ public class MainActivity extends Activity {
         updateSummary();
 
         shutdownPool();
-        pool = Executors.newFixedThreadPool(Math.min(MAX_PARALLEL, entries.size()));
+        int parallel = Math.max(1, Math.min(Prefs.parallelism(this), entries.size()));
+        final int timeout = Prefs.timeoutMs(this);
+        pool = Executors.newFixedThreadPool(parallel);
 
         for (Row row : rows) {
             pool.execute(() -> {
                 CheckResult result;
-                try {
-                    result = checker.check(row.entry.getUrl(), TIMEOUT_MS);
-                } catch (Throwable t) {
-                    result = new CheckResult(StreamStatus.BROKEN, -1,
-                            row.entry.getUrl(), 0, String.valueOf(t));
-                }
+                try { result = checker.check(row.entry.getUrl(), timeout); }
+                catch (Throwable t) { result = new CheckResult(StreamStatus.BROKEN, -1, row.entry.getUrl(), 0, String.valueOf(t)); }
                 row.result = result;
                 int done = completed.incrementAndGet();
-                mainHandler.post(() -> {
-                    adapter.notifyDataSetChanged();
-                    progress.setProgress(done);
-                    updateSummary();
-                });
+                mainHandler.post(() -> { adapter.notifyDataSetChanged(); progress.setProgress(done); updateSummary(); });
             });
         }
 
-        // إنهاء المؤشر عند اكتمال الكل
         ExecutorService current = pool;
         new Thread(() -> {
             current.shutdown();
-            try {
-                current.awaitTermination(10, TimeUnit.MINUTES);
-            } catch (InterruptedException ignored) { }
+            try { current.awaitTermination(10, TimeUnit.MINUTES); } catch (InterruptedException ignored) { }
             scanning = false;
-            mainHandler.post(() -> {
-                adapter.notifyDataSetChanged();
-                updateSummary();
-            });
+            mainHandler.post(() -> { adapter.notifyDataSetChanged(); updateSummary(); });
         }).start();
     }
 
-    private void shutdownPool() {
-        if (pool != null) {
-            pool.shutdownNow();
-            pool = null;
-        }
-    }
+    private void shutdownPool() { if (pool != null) { pool.shutdownNow(); pool = null; } }
 
     private void updateSummary() {
         int working = 0, broken = 0, unsupported = 0, total = rows.size();
@@ -257,71 +277,47 @@ public class MainActivity extends Activity {
                 case UNSUPPORTED: unsupported++; break;
             }
         }
-        if (scanning) {
-            tvSummary.setText(getString(R.string.summary_running, completed.get(), total));
-        } else if (total == 0) {
-            tvSummary.setText(getString(R.string.summary_idle));
-        } else {
-            tvSummary.setText(getString(R.string.summary_done, working, broken, unsupported, total));
-        }
+        if (scanning) tvSummary.setText(getString(R.string.summary_running, completed.get(), total));
+        else if (total == 0) tvSummary.setText(getString(R.string.summary_idle));
+        else tvSummary.setText(getString(R.string.summary_done, working, broken, unsupported, total));
     }
 
     // ---------- التصدير ----------
 
     private void exportWorking() {
-        List<M3uEntry> working = new ArrayList<>();
-        synchronized (rows) {
-            for (Row r : rows) {
-                if (r.result != null && r.result.getStatus() == StreamStatus.WORKING) {
-                    working.add(r.entry);
-                }
-            }
-        }
-        if (working.isEmpty()) {
-            toast(getString(R.string.msg_no_working));
-            return;
-        }
+        List<M3uEntry> working = collectWorking();
+        if (working.isEmpty()) { toast(getString(R.string.msg_no_working)); return; }
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("audio/x-mpegurl");
         intent.putExtra(Intent.EXTRA_TITLE, "m3uchecker_working.m3u");
-        try {
-            startActivityForResult(intent, REQ_EXPORT_M3U);
-        } catch (Exception e) {
-            toast(getString(R.string.msg_export_error));
+        try { startActivityForResult(intent, REQ_EXPORT_M3U); }
+        catch (Exception e) { toast(getString(R.string.msg_export_error)); }
+    }
+
+    private List<M3uEntry> collectWorking() {
+        List<M3uEntry> working = new ArrayList<>();
+        synchronized (rows) {
+            for (Row r : rows) if (r.result != null && r.result.getStatus() == StreamStatus.WORKING) working.add(r.entry);
         }
+        return working;
     }
 
     private void writeExport(Uri uri) {
-        List<M3uEntry> working = new ArrayList<>();
-        synchronized (rows) {
-            for (Row r : rows) {
-                if (r.result != null && r.result.getStatus() == StreamStatus.WORKING) {
-                    working.add(r.entry);
-                }
-            }
-        }
-        String content = PlaylistExporter.buildM3u(working);
+        String content = PlaylistExporter.buildM3u(collectWorking());
         try (OutputStream out = getContentResolver().openOutputStream(uri)) {
             if (out == null) throw new java.io.IOException("null stream");
             out.write(content.getBytes(StandardCharsets.UTF_8));
             out.flush();
             toast(getString(R.string.msg_exported));
-        } catch (Exception e) {
-            toast(getString(R.string.msg_export_error));
-        }
+        } catch (Exception e) { toast(getString(R.string.msg_export_error)); }
     }
 
-    private void toast(String msg) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
-    }
-
-    // ---------- نموذج الصف ----------
+    private void toast(String msg) { Toast.makeText(this, msg, Toast.LENGTH_SHORT).show(); }
 
     static final class Row {
         final M3uEntry entry;
-        volatile CheckResult result; // null = قيد الفحص
-
+        volatile CheckResult result;
         Row(M3uEntry entry) { this.entry = entry; }
     }
 }

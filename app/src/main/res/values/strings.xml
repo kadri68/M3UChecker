@@ -1,30 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">فاحص M3U</string>
+    <string name="app_name">M3U Checker</string>
 
-    <string name="title">فحص قوائم M3U وتمييز الروابط العاملة</string>
-    <string name="hint_paste">الصق محتوى قائمة M3U هنا…</string>
+    <string name="title">M3U playlist scanner</string>
+    <string name="subtitle">Finds working vs broken links in your M3U lists</string>
 
-    <string name="btn_pick_file">اختيار ملف M3U</string>
-    <string name="btn_paste">لصق</string>
-    <string name="btn_scan">فحص</string>
-    <string name="btn_scan_text">فحص النص</string>
-    <string name="btn_export">تصدير العاملة فقط</string>
+    <string name="section_source">Source</string>
+    <string name="hint_paste">Paste M3U content here…</string>
+    <string name="hint_source_url">Or playlist URL (http/https, e.g. Xtream get.php…)</string>
 
-    <string name="status_pending">قيد الفحص…</string>
-    <string name="status_working">يعمل</string>
-    <string name="status_broken">لا يعمل</string>
-    <string name="status_unsupported">غير قابل للفحص</string>
+    <string name="btn_pick_file">Choose M3U file</string>
+    <string name="btn_paste">Paste</string>
+    <string name="btn_scan">Scan</string>
+    <string name="btn_scan_text">Scan text</string>
+    <string name="btn_load_url">Load &amp; scan URL</string>
+    <string name="btn_export">Export working only</string>
+    <string name="btn_settings">Settings</string>
 
-    <string name="summary_idle">لم يتم الفحص بعد</string>
-    <string name="summary_running">جارٍ الفحص… %1$d/%2$d</string>
-    <string name="summary_done">اكتمل: يعمل %1$d، لا يعمل %2$d، غير قابل للفحص %3$d (الإجمالي %4$d)</string>
+    <string name="status_pending">Checking…</string>
+    <string name="status_working">Working</string>
+    <string name="status_broken">Not working</string>
+    <string name="status_unsupported">Can’t check</string>
 
-    <string name="msg_no_entries">لم يُعثر على أي روابط في القائمة</string>
-    <string name="msg_no_working">لا توجد روابط عاملة للتصدير</string>
-    <string name="msg_exported">تم تصدير القائمة العاملة</string>
-    <string name="msg_read_error">تعذّر قراءة الملف</string>
-    <string name="msg_export_error">تعذّر التصدير</string>
-    <string name="msg_clipboard_empty">الحافظة فارغة</string>
-    <string name="msg_running">الفحص جارٍ بالفعل</string>
+    <string name="summary_idle">Not scanned yet</string>
+    <string name="summary_running">Scanning… %1$d/%2$d</string>
+    <string name="summary_done">Done: working %1$d, broken %2$d, can’t check %3$d (total %4$d)</string>
+
+    <string name="msg_no_entries">No links found in the list</string>
+    <string name="msg_no_working">No working links to export</string>
+    <string name="msg_exported">Working list exported</string>
+    <string name="msg_read_error">Couldn’t read the file</string>
+    <string name="msg_export_error">Export failed</string>
+    <string name="msg_clipboard_empty">Clipboard is empty</string>
+    <string name="msg_running">Scan already in progress</string>
+    <string name="msg_load_error">Couldn’t load URL</string>
+    <string name="msg_empty_url">Enter a URL</string>
+
+    <!-- Xtream -->
+    <string name="btn_xtream_open">Xtream</string>
+    <string name="section_xtream">Xtream server validity</string>
+    <string name="xtream_server">Server (http://host:port)</string>
+    <string name="xtream_username">Username</string>
+    <string name="xtream_password">Password</string>
+    <string name="btn_xtream_check">Check validity</string>
+    <string name="xtream_status">Status</string>
+    <string name="xtream_expiry">Expiry date</string>
+    <string name="xtream_days_left">Days left: %1$d</string>
+    <string name="xtream_no_expiry">No expiry (lifetime)</string>
+    <string name="xtream_expired">Expired</string>
+    <string name="xtream_active">Active</string>
+    <string name="xtream_unknown">Unknown</string>
+    <string name="xtream_max_conn">Max connections: %1$s</string>
+    <string name="xtream_active_conn">Active connections: %1$s</string>
+    <string name="xtream_failed">Couldn’t read Xtream info</string>
+    <string name="xtream_auto_detected">Xtream credentials detected</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_system">System default</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_en">English</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_font_size">Text size</string>
+    <string name="font_small">Small</string>
+    <string name="font_medium">Medium</string>
+    <string name="font_large">Large</string>
+    <string name="font_xlarge">Extra large</string>
+    <string name="settings_timeout">Scan timeout (ms)</string>
+    <string name="settings_parallelism">Parallel checks</string>
+    <string name="settings_save">Save</string>
+    <string name="msg_settings_saved">Settings saved</string>
 </resources>

@@ -30,6 +30,16 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".XtreamActivity"
+            android:exported="false"
+            android:label="@string/section_xtream" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title" />
+
     </application>
 
 </manifest>

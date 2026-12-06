@@ -22,6 +22,7 @@ public final class CoreSelfTest {
         testParserRelativeUrls();
         testExporter();
         testCheckerWithLocalServer();
+        testXtream();
 
         System.out.println("=====================================");
         System.out.println("النتيجة: نجح " + passed + "، فشل " + failed);
@@ -195,6 +196,34 @@ public final class CoreSelfTest {
         } catch (Exception e) {
             // تجاهل
         }
+    }
+
+    // ---------- Xtream ----------
+
+    private static void testXtream() {
+        XtreamCredentials c = XtreamSupport.detectFromUrl(
+                "http://line.example.com:8080/get.php?username=user1&password=pass2&type=m3u&output=ts");
+        check("Xtream get.php مرصود", c != null);
+        check("Xtream server", c != null && "http://line.example.com:8080".equals(c.server));
+        check("Xtream username", c != null && "user1".equals(c.username));
+        check("Xtream password", c != null && "pass2".equals(c.password));
+
+        XtreamCredentials c2 = XtreamSupport.detectFromUrl("https://tv.example.com/iptv/get.php?username=u&password=p");
+        check("Xtream تحت مسار", c2 != null && "https://tv.example.com/iptv".equals(c2.server));
+
+        check("M3U عادي ليس Xtream", XtreamSupport.detectFromUrl("http://example.com/list.m3u") == null);
+        check("rtmp ليس Xtream", XtreamSupport.detectFromUrl("rtmp://x/y") == null);
+
+        String api = XtreamSupport.buildPlayerApiUrl("line.example.com:8080/", "user1", "p@ss word");
+        check("بناء player_api",
+                "http://line.example.com:8080/player_api.php?username=user1&password=p%40ss+word".equals(api));
+
+        check("normalizeServer",
+                "http://line.example.com:8080".equals(XtreamSupport.normalizeServer("line.example.com:8080/get.php")));
+
+        long now = 1_000_000_000_000L;
+        check("أيام متبقية 3", XtreamSupport.daysRemaining(now + 3L * 86_400_000L, now) == 3);
+        check("لا انتهاء", XtreamSupport.daysRemaining(-1, now) == -1);
     }
 
     // ---------- أدوات ----------

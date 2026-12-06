@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:layoutDirection="locale"
+    android:textDirection="locale">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/section_xtream"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_primary"
+            android:paddingBottom="10dp" />
+
+        <EditText android:id="@+id/etServer" style="@style/AppInput"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="@string/xtream_server" android:inputType="textUri" android:singleLine="true" />
+
+        <EditText android:id="@+id/etUser" style="@style/AppInput"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="@string/xtream_username" android:singleLine="true" android:layout_marginTop="8dp" />
+
+        <EditText android:id="@+id/etPass" style="@style/AppInput"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="@string/xtream_password" android:singleLine="true" android:layout_marginTop="8dp" />
+
+        <Button android:id="@+id/btnCheck" style="@style/AppButton"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/btn_xtream_check" android:layout_marginTop="12dp" />
+
+        <LinearLayout style="@style/AppCard"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="14dp" android:visibility="gone"
+            android:id="@+id/resultCard">
+
+            <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textStyle="bold" android:textColor="@color/text_primary" android:textSize="16sp" />
+            <TextView android:id="@+id/tvExpiry" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/text_primary" android:textSize="14sp" android:paddingTop="6dp" />
+            <TextView android:id="@+id/tvDays" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/accent" android:textStyle="bold" android:textSize="14sp" android:paddingTop="4dp" />
+            <TextView android:id="@+id/tvConn" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/text_secondary" android:textSize="12sp" android:paddingTop="4dp" />
+
+        </LinearLayout>
+
+        <TextView android:id="@+id/tvError" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/status_broken" android:textSize="13sp" android:paddingTop="12dp" />
+
+    </LinearLayout>
+</ScrollView>

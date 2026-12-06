@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">فاحص M3U</string>
+
+    <string name="title">فاحص قوائم M3U</string>
+    <string name="subtitle">يميّز الروابط العاملة عن غير العاملة في قوائمك</string>
+
+    <string name="section_source">المصدر</string>
+    <string name="hint_paste">الصق محتوى قائمة M3U هنا…</string>
+    <string name="hint_source_url">أو رابط القائمة (http/https، مثل get.php لسيرفر Xtream…)</string>
+
+    <string name="btn_pick_file">اختيار ملف M3U</string>
+    <string name="btn_paste">لصق</string>
+    <string name="btn_scan">فحص</string>
+    <string name="btn_scan_text">فحص النص</string>
+    <string name="btn_load_url">تحميل وفحص الرابط</string>
+    <string name="btn_export">تصدير العاملة فقط</string>
+    <string name="btn_settings">الإعدادات</string>
+
+    <string name="status_pending">قيد الفحص…</string>
+    <string name="status_working">يعمل</string>
+    <string name="status_broken">لا يعمل</string>
+    <string name="status_unsupported">غير قابل للفحص</string>
+
+    <string name="summary_idle">لم يتم الفحص بعد</string>
+    <string name="summary_running">جارٍ الفحص… %1$d/%2$d</string>
+    <string name="summary_done">اكتمل: يعمل %1$d، لا يعمل %2$d، غير قابل للفحص %3$d (الإجمالي %4$d)</string>
+
+    <string name="msg_no_entries">لم يُعثر على أي روابط في القائمة</string>
+    <string name="msg_no_working">لا توجد روابط عاملة للتصدير</string>
+    <string name="msg_exported">تم تصدير القائمة العاملة</string>
+    <string name="msg_read_error">تعذّر قراءة الملف</string>
+    <string name="msg_export_error">تعذّر التصدير</string>
+    <string name="msg_clipboard_empty">الحافظة فارغة</string>
+    <string name="msg_running">الفحص جارٍ بالفعل</string>
+    <string name="msg_load_error">تعذّر تحميل الرابط</string>
+    <string name="msg_empty_url">أدخل رابطاً</string>
+
+    <!-- Xtream -->
+    <string name="btn_xtream_open">Xtream</string>
+    <string name="section_xtream">صلاحية سيرفر Xtream</string>
+    <string name="xtream_server">السيرفر (http://host:port)</string>
+    <string name="xtream_username">اسم المستخدم</string>
+    <string name="xtream_password">كلمة المرور</string>
+    <string name="btn_xtream_check">فحص الصلاحية</string>
+    <string name="xtream_status">الحالة</string>
+    <string name="xtream_expiry">تاريخ الانتهاء</string>
+    <string name="xtream_days_left">الأيام المتبقية: %1$d</string>
+    <string name="xtream_no_expiry">بلا انتهاء (مدى الحياة)</string>
+    <string name="xtream_expired">منتهية</string>
+    <string name="xtream_active">نشطة</string>
+    <string name="xtream_unknown">غير معروفة</string>
+    <string name="xtream_max_conn">أقصى اتصالات: %1$s</string>
+    <string name="xtream_active_conn">الاتصالات الحالية: %1$s</string>
+    <string name="xtream_failed">تعذّرت قراءة معلومات Xtream</string>
+    <string name="xtream_auto_detected">تم رصد بيانات Xtream تلقائياً</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language">اللغة</string>
+    <string name="lang_system">لغة النظام</string>
+    <string name="lang_ar">العربية</string>
+    <string name="lang_en">English</string>
+    <string name="settings_theme">السمة</string>
+    <string name="theme_system">النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="settings_font_size">حجم الخط</string>
+    <string name="font_small">صغير</string>
+    <string name="font_medium">متوسط</string>
+    <string name="font_large">كبير</string>
+    <string name="font_xlarge">كبير جداً</string>
+    <string name="settings_timeout">مهلة الفحص (مللي ثانية)</string>
+    <string name="settings_parallelism">عدد الفحوصات المتوازية</string>
+    <string name="settings_save">حفظ</string>
+    <string name="msg_settings_saved">تم حفظ الإعدادات</string>
+</resources>
