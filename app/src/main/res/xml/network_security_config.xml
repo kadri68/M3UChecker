@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Many user-supplied Xtream/IPTV servers are only reachable over plain HTTP.
+  The app's purpose is to check those user-provided endpoints, so cleartext
+  must be permitted. HTTPS certificate validation is left fully enabled.
+  Credentials sent to an HTTP server are not encrypted; users should prefer
+  HTTPS servers whenever available.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

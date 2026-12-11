@@ -41,9 +41,9 @@ public final class SmartPasteAnalyzer {
 
         String masked = URL_PATTERN.matcher(blob).replaceAll(" "); // إخفاء الروابط للبحث عن التسميات
 
-        // بيانات موسومة (label) لخارج الروابط
-        String labeledUser = firstGroup(USER_LABEL, masked);
-        String labeledPass = firstGroup(PASS_LABEL, masked);
+        // بيانات موسومة (label) لخارج الروابط؛ قد تحتوي عدة حسابات
+        List<String> labeledUsers = allGroups(USER_LABEL, masked);
+        List<String> labeledPasses = allGroups(PASS_LABEL, masked);
 
         for (String url : urls) {
             // Xtream داخل الرابط
@@ -60,20 +60,24 @@ public final class SmartPasteAnalyzer {
         }
 
         // 2) Xtream بشكل موسوم خارج الرابط (سيرفر + user + pass)، مع Host/Port منفصلين
-        if (labeledUser != null && labeledPass != null) {
+        int labeledPairs = Math.min(labeledUsers.size(), labeledPasses.size());
+        if (labeledPairs > 0) {
             String server = findServerUrl(urls, masked);
-            // ادمج Host + Port منفصلين إن وُجدا
             String labeledHost = firstGroup(HOST_LABEL, masked);
             String labeledPort = firstGroup(PORT_LABEL, masked);
             if (server == null && labeledHost != null) server = labeledHost;
             if (server != null) {
-                if (labeledPort != null && !server.matches("(?i).*:\\d{2,5}.*") && !server.contains("/")) {
+                if (labeledPort != null && server.matches("(?i)https?://[^/:]+")) {
                     server = server + ":" + labeledPort;
-                } else if (labeledPort != null && server.matches("(?i)https?://[^/:]+") ) {
+                } else if (labeledPort != null && !server.contains("://")
+                        && !server.matches("(?i).*:\\d{2,5}.*") && !server.contains("/")) {
                     server = server + ":" + labeledPort;
                 }
-                add(out, seen, new PastedServer(PastedType.XTREAM,
-                        XtreamSupport.normalizeServer(server), labeledUser, labeledPass, null, "labeled"));
+                for (int i = 0; i < labeledPairs; i++) {
+                    add(out, seen, new PastedServer(PastedType.XTREAM,
+                            XtreamSupport.normalizeServer(server),
+                            labeledUsers.get(i), labeledPasses.get(i), null, "labeled"));
+                }
             }
         }
 
@@ -115,8 +119,9 @@ public final class SmartPasteAnalyzer {
     // ---- أدوات ----
 
     private static boolean looksM3u(String url) {
-        String u = url.toLowerCase();
-        return u.contains(".m3u") || u.contains("m3u8") || u.contains("m3u_plus")
+        String u = url.toLowerCase(java.util.Locale.ROOT);
+        // A bare .m3u8 is usually one HLS channel, not a channel playlist.
+        return u.contains(".m3u?") || u.endsWith(".m3u") || u.contains("m3u_plus")
                 || u.contains("type=m3u") || u.contains("get.php");
     }
 
@@ -135,6 +140,13 @@ public final class SmartPasteAnalyzer {
     private static String firstGroup(Pattern p, String s) {
         Matcher m = p.matcher(s);
         return m.find() ? m.group(1).trim() : null;
+    }
+
+    private static List<String> allGroups(Pattern p, String s) {
+        List<String> values = new ArrayList<>();
+        Matcher m = p.matcher(s);
+        while (m.find()) values.add(m.group(1).trim());
+        return values;
     }
 
     private static String cleanUrl(String url) {

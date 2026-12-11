@@ -31,7 +31,8 @@
 
         <EditText android:id="@+id/etPass" style="@style/AppInput"
             android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="@string/xtream_password" android:singleLine="true" android:layout_marginTop="8dp" />
+            android:hint="@string/xtream_password" android:singleLine="true" android:layout_marginTop="8dp"
+            android:inputType="textPassword" android:importantForAutofill="no" />
 
         <Button android:id="@+id/btnCheck" style="@style/AppButton"
             android:layout_width="match_parent" android:layout_height="wrap_content"

@@ -6,7 +6,8 @@ public final class XtreamInfo {
     public boolean reached;          // وصل الرد وتحليله JSON بنجاح
     public boolean authenticated;    // auth==1
     public String status = "";       // Active / Expired / Banned...
-    public boolean noExpiry = true;  // بلا انتهاء (exp_date null/0/unlimited/فارغ)
+    public boolean noExpiry = true;  // بلا انتهاء مؤكد (exp_date null/0/unlimited/فارغ)
+    public boolean expiryUnknown;    // exp_date موجود لكن تعذّر تحليله
     public long expMillis = -1;      // -1 = بلا انتهاء؛ وإلا ميلي-ثانية Unix
     public String rawExpDate = "";   // القيمة الخام لـ exp_date
     public String maxConnections = "";

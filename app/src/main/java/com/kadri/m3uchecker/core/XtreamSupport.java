@@ -31,16 +31,20 @@ public final class XtreamSupport {
             Map<String, String> params = parseQuery(uri.getRawQuery());
             String username = first(params, "username", "user", "u");
             String password = first(params, "password", "pass", "pwd", "p");
-            if (username == null || password == null || username.isEmpty()) return null;
+            if (username == null || password == null || username.isEmpty() || password.isEmpty()) return null;
 
             // التأكد أنه رابط Xtream (get.php / player_api.php / panel_api.php / أو مجرد username+password)
-            String path = uri.getPath() == null ? "" : uri.getPath().toLowerCase();
-            boolean knownEndpoint = path.endsWith("get.php") || path.endsWith("player_api.php")
-                    || path.endsWith("panel_api.php") || path.endsWith("xmltv.php");
+            String path = uri.getPath() == null ? "" : uri.getPath();
+            String lowerPath = path.toLowerCase(java.util.Locale.ROOT);
+            boolean knownEndpoint = lowerPath.endsWith("get.php") || lowerPath.endsWith("player_api.php")
+                    || lowerPath.endsWith("panel_api.php") || lowerPath.endsWith("xmltv.php");
             if (!knownEndpoint && !params.containsKey("username")) return null;
 
-            String server = scheme + "://" + host + (uri.getPort() > 0 ? ":" + uri.getPort() : "");
-            // مسار أساسي قبل الملف (مثل /iptv) إن وُجد
+            // URI.getHost() already retains IPv6 brackets.
+            String hostForUrl = host;
+            String server = scheme.toLowerCase(java.util.Locale.ROOT) + "://" + hostForUrl
+                    + (uri.getPort() > 0 ? ":" + uri.getPort() : "");
+            // مسار أساسي قبل الملف (مثل /iptv) إن وُجد، مع الحفاظ على حالة الأحرف
             String base = basePath(path);
             if (!base.isEmpty()) server += base;
 
@@ -67,7 +71,15 @@ public final class XtreamSupport {
         if (server == null) return "";
         String s = server.trim();
         if (s.isEmpty()) return "";
-        if (!s.startsWith("http://") && !s.startsWith("https://")) s = "http://" + s;
+        // A pasted endpoint may carry a query string; the server base never does.
+        int query = s.indexOf('?');
+        if (query >= 0) s = s.substring(0, query);
+        int fragment = s.indexOf('#');
+        if (fragment >= 0) s = s.substring(0, fragment);
+        String lower = s.toLowerCase(java.util.Locale.ROOT);
+        if (lower.startsWith("http://")) s = "http://" + s.substring(7);
+        else if (lower.startsWith("https://")) s = "https://" + s.substring(8);
+        else s = "http://" + s;
         while (s.endsWith("/")) s = s.substring(0, s.length() - 1);
         // إزالة أي لاحقة معروفة
         for (String suffix : new String[]{"get.php", "player_api.php", "panel_api.php", "xmltv.php"}) {
@@ -131,7 +143,9 @@ public final class XtreamSupport {
     public static long daysRemaining(long expDateMillis, long nowMillis) {
         if (expDateMillis < 0) return -1;
         long diff = expDateMillis - nowMillis;
-        return diff / 86_400_000L;
+        if (diff <= 0) return diff / 86_400_000L;
+        // Round up so an account expiring later today is not shown as 0 days.
+        return (diff + 86_399_999L) / 86_400_000L;
     }
 
     // ---- أدوات داخلية ----

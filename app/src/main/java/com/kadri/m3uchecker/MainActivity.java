@@ -48,6 +48,8 @@ public class MainActivity extends BaseActivity {
     private static final int REQ_PICK_M3U = 1;
     private static final int REQ_EXPORT_M3U = 2;
     private static final int REQ_SETTINGS = 3;
+    private static final int MAX_PLAYLIST_BYTES = 20 * 1024 * 1024;
+    private static final long RENDER_THROTTLE_MS = 300;
 
     private EditText editInput;
     private EditText editSourceUrl;
@@ -60,7 +62,16 @@ public class MainActivity extends BaseActivity {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private ExecutorService pool;
     private final AtomicInteger completed = new AtomicInteger(0);
+    private final AtomicInteger scanGeneration = new AtomicInteger(0);
     private volatile boolean scanning = false;
+    private long lastRenderMs;
+    private boolean renderPending;
+    private final Runnable pendingRender = () -> {
+        renderPending = false;
+        lastRenderMs = System.currentTimeMillis();
+        renderResults();
+        updateSummary();
+    };
 
     private final StreamChecker checker = new StreamChecker();
 
@@ -103,6 +114,8 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        scanGeneration.incrementAndGet();
+        mainHandler.removeCallbacks(pendingRender);
         super.onDestroy();
         shutdownPool();
     }
@@ -141,22 +154,31 @@ public class MainActivity extends BaseActivity {
             toast(getString(R.string.xtream_auto_detected));
         }
 
+        final int generation = scanGeneration.incrementAndGet();
         new Thread(() -> {
             try {
                 String text = httpGet(url, Prefs.timeoutMs(this));
-                String base = url;
                 mainHandler.post(() -> {
+                    if (generation != scanGeneration.get()) return;
                     editInput.setText(text);
-                    scanText(text, base);
+                    scanText(text, url);
                 });
             } catch (Exception e) {
-                mainHandler.post(() -> toast(getString(R.string.msg_load_error) + "\n" + e.getMessage()));
+                mainHandler.post(() -> {
+                    if (generation == scanGeneration.get()) {
+                        toast(getString(R.string.msg_load_error) + "\n" + e.getMessage());
+                    }
+                });
             }
         }).start();
     }
 
     /** زر المسح: يفرّغ المدخلات والنتائج. */
     private void clearAll() {
+        // Invalidate any in-flight scan/load so its late results are ignored.
+        scanGeneration.incrementAndGet();
+        mainHandler.removeCallbacks(pendingRender);
+        renderPending = false;
         editInput.setText("");
         editSourceUrl.setText("");
         shutdownPool();
@@ -249,9 +271,7 @@ public class MainActivity extends BaseActivity {
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQ_PICK_M3U && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            String text = readUriAsText(data.getData());
-            if (text != null) { editInput.setText(text); scanText(text, null); }
-            else toast(getString(R.string.msg_read_error));
+            readUriInBackground(data.getData(), true);
         } else if (requestCode == REQ_EXPORT_M3U && resultCode == RESULT_OK && data != null && data.getData() != null) {
             writeExport(data.getData());
         } else if (requestCode == REQ_SETTINGS) {
@@ -260,8 +280,20 @@ public class MainActivity extends BaseActivity {
     }
 
     private void readFileIntoEditor(Uri uri) {
-        String text = readUriAsText(uri);
-        if (text != null) editInput.setText(text);
+        readUriInBackground(uri, false);
+    }
+
+    private void readUriInBackground(Uri uri, boolean scanAfter) {
+        final int generation = scanGeneration.incrementAndGet();
+        new Thread(() -> {
+            String text = readUriAsText(uri);
+            mainHandler.post(() -> {
+                if (generation != scanGeneration.get()) return;
+                if (text == null) { toast(getString(R.string.msg_read_error)); return; }
+                editInput.setText(text);
+                if (scanAfter) scanText(text, null);
+            });
+        }).start();
     }
 
     private String readUriAsText(Uri uri) {
@@ -271,7 +303,10 @@ public class MainActivity extends BaseActivity {
             ByteArrayOutputStream buffer = new ByteArrayOutputStream();
             byte[] chunk = new byte[8192];
             int n;
-            while ((n = in.read(chunk)) != -1) buffer.write(chunk, 0, n);
+            while ((n = in.read(chunk)) != -1) {
+                if (buffer.size() + n > MAX_PLAYLIST_BYTES) return null;
+                buffer.write(chunk, 0, n);
+            }
             byte[] bytes = buffer.toByteArray();
             int offset = 0;
             if (bytes.length >= 3 && (bytes[0] & 0xFF) == 0xEF && (bytes[1] & 0xFF) == 0xBB && (bytes[2] & 0xFF) == 0xBF) offset = 3;
@@ -280,43 +315,65 @@ public class MainActivity extends BaseActivity {
     }
 
     private static String httpGet(String url, int timeoutMs) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-        conn.setConnectTimeout(timeoutMs);
-        conn.setReadTimeout(timeoutMs);
-        conn.setRequestMethod("GET");
-        conn.setRequestProperty("User-Agent", "M3UChecker/1.0");
-        conn.setInstanceFollowRedirects(true);
-        try {
-            InputStream in = conn.getInputStream();
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-            in.close();
-            byte[] bytes = out.toByteArray();
-            int offset = (bytes.length >= 3 && (bytes[0] & 0xFF) == 0xEF && (bytes[1] & 0xFF) == 0xBB && (bytes[2] & 0xFF) == 0xBF) ? 3 : 0;
-            return new String(bytes, offset, bytes.length - offset, StandardCharsets.UTF_8);
-        } finally { conn.disconnect(); }
+        String current = url;
+        for (int redirect = 0; ; redirect++) {
+            HttpURLConnection conn = (HttpURLConnection) new URL(current).openConnection();
+            conn.setConnectTimeout(timeoutMs);
+            conn.setReadTimeout(timeoutMs);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("User-Agent", "M3UChecker/1.1");
+            conn.setInstanceFollowRedirects(false);
+            try {
+                int code = conn.getResponseCode();
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String location = conn.getHeaderField("Location");
+                    if (location == null || location.isEmpty()) {
+                        throw new java.io.IOException("redirect without Location");
+                    }
+                    if (redirect >= 5) throw new java.io.IOException("too many redirects");
+                    current = new URL(new URL(current), location).toString();
+                    continue;
+                }
+                if (code < 200 || code >= 300) {
+                    throw new java.io.IOException("HTTP " + code);
+                }
+                try (InputStream in = conn.getInputStream()) {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        if (out.size() + n > MAX_PLAYLIST_BYTES) {
+                            throw new java.io.IOException("playlist too large");
+                        }
+                        out.write(buf, 0, n);
+                    }
+                    byte[] bytes = out.toByteArray();
+                    int offset = (bytes.length >= 3 && (bytes[0] & 0xFF) == 0xEF
+                            && (bytes[1] & 0xFF) == 0xBB && (bytes[2] & 0xFF) == 0xBF) ? 3 : 0;
+                    return new String(bytes, offset, bytes.length - offset, StandardCharsets.UTF_8);
+                }
+            } finally { conn.disconnect(); }
+        }
     }
 
     // ---------- الفحص ----------
 
     private void scanText(String text, String baseUri) {
         if (scanning) { toast(getString(R.string.msg_running)); return; }
+        final int generation = scanGeneration.incrementAndGet();
 
         List<M3uEntry> entries = M3uParser.parse(text, baseUri);
         rows.clear();
         completed.set(0);
 
         if (entries.isEmpty()) {
-            renderResults();
-            updateSummary();
+            scheduleRender(true);
             toast(getString(R.string.msg_no_entries));
             return;
         }
 
         for (M3uEntry e : entries) rows.add(new Row(e));
-        renderResults();
+        scheduleRender(true);
 
         scanning = true;
         progress.setMax(entries.size());
@@ -333,18 +390,32 @@ public class MainActivity extends BaseActivity {
                 CheckResult result;
                 try { result = checker.check(row.entry.getUrl(), timeout); }
                 catch (Throwable t) { result = new CheckResult(StreamStatus.BROKEN, -1, row.entry.getUrl(), 0, String.valueOf(t)); }
+                if (generation != scanGeneration.get()) return;
                 row.result = result;
                 int done = completed.incrementAndGet();
-                mainHandler.post(() -> { renderResults(); progress.setProgress(done); updateSummary(); });
+                mainHandler.post(() -> {
+                    if (generation != scanGeneration.get()) return;
+                    progress.setProgress(done);
+                    scheduleRender(false);
+                });
             });
         }
 
         ExecutorService current = pool;
         new Thread(() -> {
             current.shutdown();
-            try { current.awaitTermination(10, TimeUnit.MINUTES); } catch (InterruptedException ignored) { }
+            try {
+                while (!current.awaitTermination(1, TimeUnit.HOURS)) {
+                    // Keep waiting; a large playlist may legitimately take long.
+                }
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+            }
+            if (generation != scanGeneration.get()) return;
             scanning = false;
-            mainHandler.post(() -> { renderResults(); updateSummary(); });
+            mainHandler.post(() -> {
+                if (generation == scanGeneration.get()) scheduleRender(true);
+            });
         }).start();
     }
 
@@ -394,6 +465,30 @@ public class MainActivity extends BaseActivity {
             out.flush();
             toast(getString(R.string.msg_exported));
         } catch (Exception e) { toast(getString(R.string.msg_export_error)); }
+    }
+
+    /**
+     * Rebuilding every row on each completed check is O(n^2). Coalesce
+     * intermediate renders; the final render is forced by the watcher.
+     */
+    private void scheduleRender(boolean force) {
+        if (force) {
+            mainHandler.removeCallbacks(pendingRender);
+            renderPending = false;
+            lastRenderMs = System.currentTimeMillis();
+            renderResults();
+            updateSummary();
+            return;
+        }
+        long elapsed = System.currentTimeMillis() - lastRenderMs;
+        if (elapsed >= RENDER_THROTTLE_MS) {
+            lastRenderMs = System.currentTimeMillis();
+            renderResults();
+            updateSummary();
+        } else if (!renderPending) {
+            renderPending = true;
+            mainHandler.postDelayed(pendingRender, RENDER_THROTTLE_MS - elapsed);
+        }
     }
 
     /** إعادة رسم النتائج داخل حاوية قابلة للتمرير. */

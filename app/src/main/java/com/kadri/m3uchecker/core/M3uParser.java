@@ -58,7 +58,12 @@ public final class M3uParser {
             }
 
             if (line.startsWith("#")) {
-                if (line.startsWith("#EXTINF:")) {
+                if (line.regionMatches(true, 0, "#EXTINF:", 0, 8)) {
+                    if (pendingExtInf != null) {
+                        // Previous entry never got a URL; its tags must not
+                        // leak into this entry.
+                        pendingExtraTags.clear();
+                    }
                     pendingExtInf = line;
                     parseExtInf(line, pendingAttrMap);
                     pendingAttributes.clear();
@@ -119,7 +124,7 @@ public final class M3uParser {
 
         Matcher m = ATTRIBUTE_PATTERN.matcher(afterDuration);
         while (m.find()) {
-            String key = m.group(1);
+            String key = m.group(1).toLowerCase(java.util.Locale.ROOT);
             String value = m.group(2) != null ? m.group(2)
                     : m.group(3) != null ? m.group(3)
                     : m.group(4) != null ? m.group(4) : "";

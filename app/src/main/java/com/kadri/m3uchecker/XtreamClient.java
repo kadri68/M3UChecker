@@ -71,7 +71,8 @@ public final class XtreamClient {
         info.rawExpDate = u.isNull("exp_date") ? "" : u.optString("exp_date", "");
         long exp = XtreamSupport.parseExpDate(info.rawExpDate);
         info.expMillis = exp;
-        info.noExpiry = exp < 0;
+        info.noExpiry = XtreamSupport.isUnlimitedExp(info.rawExpDate);
+        info.expiryUnknown = !info.noExpiry && exp < 0;
 
         // server_info
         JSONObject si = root.optJSONObject("server_info");
@@ -123,11 +124,19 @@ public final class XtreamClient {
         }
     }
 
+    private static final int MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
+
     private static String readAll(InputStream in) throws java.io.IOException {
         if (in == null) return "";
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[8192]; int n;
-        while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+        while ((n = in.read(buf)) != -1) {
+            if (out.size() + n > MAX_RESPONSE_BYTES) {
+                in.close();
+                throw new java.io.IOException("response too large");
+            }
+            out.write(buf, 0, n);
+        }
         in.close();
         return new String(out.toByteArray(), StandardCharsets.UTF_8);
     }
@@ -137,7 +146,7 @@ public final class XtreamClient {
     private static boolean parseBool(Object o, boolean numericOneIsTrue) {
         if (o == null || o == org.json.JSONObject.NULL) return false;
         if (o instanceof Boolean) return (Boolean) o;
-        if (o instanceof Number) return ((Number) o).intValue() == (numericOneIsTrue ? 1 : 0) || ((Number) o).intValue() != 0;
+        if (o instanceof Number) return ((Number) o).intValue() == (numericOneIsTrue ? 1 : 0);
         String s = String.valueOf(o).trim();
         return s.equals("1") || s.equalsIgnoreCase("true") || s.equalsIgnoreCase("yes") || s.equalsIgnoreCase("on");
     }

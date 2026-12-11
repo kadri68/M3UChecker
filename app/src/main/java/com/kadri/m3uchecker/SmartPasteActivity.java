@@ -49,6 +49,7 @@ public class SmartPasteActivity extends BaseActivity {
     private final AtomicInteger working = new AtomicInteger(0);
     private final AtomicInteger broken = new AtomicInteger(0);
     private volatile boolean scanning = false;
+    private final AtomicInteger scanGeneration = new AtomicInteger(0);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -65,7 +66,12 @@ public class SmartPasteActivity extends BaseActivity {
         Button scan = findViewById(R.id.btnScanBlob);
 
         paste.setOnClickListener(v -> pasteClipboard());
-        clear.setOnClickListener(v -> { etBlob.setText(""); clearResults(); });
+        clear.setOnClickListener(v -> {
+            scanGeneration.incrementAndGet();
+            scanning = false;
+            etBlob.setText("");
+            clearResults();
+        });
         scan.setOnClickListener(v -> scanBlob());
     }
 
@@ -83,8 +89,16 @@ public class SmartPasteActivity extends BaseActivity {
         progress.setProgress(0); progress.setMax(100); tvCounts.setText("");
     }
 
+    @Override
+    protected void onDestroy() {
+        scanGeneration.incrementAndGet();
+        scanning = false;
+        super.onDestroy();
+    }
+
     private void scanBlob() {
         if (scanning) return;
+        final int generation = scanGeneration.incrementAndGet();
         final List<PastedServer> sources = SmartPasteAnalyzer.extract(etBlob.getText().toString());
         clearResults();
         if (sources.isEmpty()) { toast(getString(R.string.msg_no_entries)); return; }
@@ -99,12 +113,21 @@ public class SmartPasteActivity extends BaseActivity {
                 String summary;
                 try { summary = checkSource(src, timeout, parallel); }
                 catch (Throwable t) { summary = header(src) + "\n❌ " + t; broken.incrementAndGet(); }
+                if (generation != scanGeneration.get()) return;
                 final String finalSummary = summary;
                 checked.incrementAndGet();
-                main.post(() -> { results.add(finalSummary); renderResults(); updateCounts(sources.size()); });
+                main.post(() -> {
+                    if (generation != scanGeneration.get()) return;
+                    results.add(finalSummary);
+                    renderResults();
+                    updateCounts(sources.size());
+                });
             }
+            if (generation != scanGeneration.get()) return;
             scanning = false;
-            main.post(() -> updateCounts(sources.size()));
+            main.post(() -> {
+                if (generation == scanGeneration.get()) updateCounts(sources.size());
+            });
         }).start();
     }
 
@@ -117,7 +140,10 @@ public class SmartPasteActivity extends BaseActivity {
                 boolean active = info.active();
                 sb.append(active ? "✅ " : "❌ ").append(getString(R.string.xtream_status)).append(": ")
                         .append(info.status.isEmpty() ? getString(R.string.xtream_unknown) : info.status).append("\n");
-                if (info.noExpiry || info.expMillis < 0) {
+                if (info.expiryUnknown) {
+                    sb.append(getString(R.string.xtream_expiry)).append(": ")
+                            .append(getString(R.string.xtream_unknown));
+                } else if (info.noExpiry || info.expMillis < 0) {
                     sb.append(getString(R.string.xtream_no_expiry));
                 } else {
                     DateFormat fmt = DateFormat.getDateInstance(DateFormat.MEDIUM);
@@ -168,7 +194,13 @@ public class SmartPasteActivity extends BaseActivity {
             }));
         }
         pool.shutdown();
-        try { pool.awaitTermination(10, java.util.concurrent.TimeUnit.MINUTES); } catch (InterruptedException ignored) { }
+        try {
+            while (!pool.awaitTermination(1, java.util.concurrent.TimeUnit.HOURS)) {
+                // Large playlists may legitimately take longer than a fixed cap.
+            }
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
         return count.get();
     }
 
@@ -203,17 +235,46 @@ public class SmartPasteActivity extends BaseActivity {
         tvCounts.setText(getString(R.string.smartpaste_counts, checked.get(), total, working.get(), broken.get()));
     }
 
+    private static final int MAX_PLAYLIST_BYTES = 20 * 1024 * 1024;
+
     private static String httpGet(String url, int timeoutMs) throws Exception {
-        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
-        conn.setConnectTimeout(timeoutMs); conn.setReadTimeout(timeoutMs);
-        conn.setRequestMethod("GET"); conn.setRequestProperty("User-Agent", "M3UChecker/1.0"); conn.setInstanceFollowRedirects(true);
-        try {
-            InputStream in = conn.getInputStream();
-            ByteArrayOutputStream out = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
-            while ((n = in.read(buf)) != -1) out.write(buf, 0, n); in.close();
-            byte[] b = out.toByteArray(); int off = (b.length >= 3 && (b[0]&0xFF)==0xEF && (b[1]&0xFF)==0xBB && (b[2]&0xFF)==0xBF) ? 3 : 0;
-            return new String(b, off, b.length - off, StandardCharsets.UTF_8);
-        } finally { conn.disconnect(); }
+        String current = url;
+        for (int redirect = 0; ; redirect++) {
+            HttpURLConnection conn = (HttpURLConnection) new URL(current).openConnection();
+            conn.setConnectTimeout(timeoutMs);
+            conn.setReadTimeout(timeoutMs);
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("User-Agent", "M3UChecker/1.1");
+            conn.setInstanceFollowRedirects(false);
+            try {
+                int code = conn.getResponseCode();
+                if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                    String location = conn.getHeaderField("Location");
+                    if (location == null || location.isEmpty()) {
+                        throw new java.io.IOException("redirect without Location");
+                    }
+                    if (redirect >= 5) throw new java.io.IOException("too many redirects");
+                    current = new URL(new URL(current), location).toString();
+                    continue;
+                }
+                if (code < 200 || code >= 300) throw new java.io.IOException("HTTP " + code);
+                try (InputStream in = conn.getInputStream()) {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        if (out.size() + n > MAX_PLAYLIST_BYTES) {
+                            throw new java.io.IOException("playlist too large");
+                        }
+                        out.write(buf, 0, n);
+                    }
+                    byte[] b = out.toByteArray();
+                    int off = (b.length >= 3 && (b[0] & 0xFF) == 0xEF
+                            && (b[1] & 0xFF) == 0xBB && (b[2] & 0xFF) == 0xBF) ? 3 : 0;
+                    return new String(b, off, b.length - off, StandardCharsets.UTF_8);
+                }
+            } finally { conn.disconnect(); }
+        }
     }
 
     private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_SHORT).show(); }

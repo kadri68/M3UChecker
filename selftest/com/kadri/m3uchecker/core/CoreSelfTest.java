@@ -26,6 +26,7 @@ public final class CoreSelfTest {
         testSmartPaste();
         testExpDate();
         testScattered();
+        testCriticalFixes();
 
         System.out.println("=====================================");
         System.out.println("النتيجة: نجح " + passed + "، فشل " + failed);
@@ -109,6 +110,16 @@ public final class CoreSelfTest {
         check("التصدير يحتوي العنصر المختار", out.contains("http://e/a"));
         check("التصدير لا يحتوي العنصر غير المختار", !out.contains("http://e/b"));
         check("EXTINF الأصلي محفوظ في التصدير", out.contains("#EXTINF:-1 tvg-id=\"a\",قناة أ"));
+
+        List<M3uEntry> relative = M3uParser.parse(
+                "#EXTM3U\n#EXTINF:-1,قناة\n#EXTVLCOPT:http-referrer=http://ref.example\nstreams/live.m3u8\n",
+                "http://example.com/lists/list.m3u");
+        String relativeOut = PlaylistExporter.buildM3u(relative);
+        check("التصدير يستخدم الرابط المحلول",
+                relativeOut.contains("http://example.com/lists/streams/live.m3u8"));
+        check("وسم VLC بعد EXTINF وقبل الرابط",
+                relativeOut.indexOf("#EXTINF") < relativeOut.indexOf("#EXTVLCOPT")
+                        && relativeOut.indexOf("#EXTVLCOPT") < relativeOut.indexOf("streams/live.m3u8"));
     }
 
     // ---------- الفاحص على خادم محلي حقيقي ----------
@@ -121,6 +132,9 @@ public final class CoreSelfTest {
 
         server.createContext("/ok", exchange -> respond(exchange, 200, payload));
         server.createContext("/ok-range-ignore", exchange -> respond(exchange, 200, payload)); // يتجاهل Range ويرد 200
+        server.createContext("/empty", exchange -> respond(exchange, 200, new byte[0]));
+        server.createContext("/html", exchange -> respond(exchange, 200,
+                "<!doctype html><html><body>expired</body></html>".getBytes(StandardCharsets.UTF_8)));
         server.createContext("/notfound", exchange -> respond(exchange, 404, new byte[0]));
         server.createContext("/error", exchange -> respond(exchange, 500, new byte[0]));
         server.createContext("/forbidden", exchange -> respond(exchange, 403, new byte[0]));
@@ -154,6 +168,8 @@ public final class CoreSelfTest {
 
             check("تجاهل Range => WORKING", checker.check(base + "/ok-range-ignore", 3000).getStatus() == StreamStatus.WORKING);
             check("416 => إعادة المحاولة بلا Range => WORKING", checker.check(base + "/no-range", 3000).getStatus() == StreamStatus.WORKING);
+            check("200 فارغ => BROKEN", checker.check(base + "/empty", 3000).getStatus() == StreamStatus.BROKEN);
+            check("200 HTML => BROKEN", checker.check(base + "/html", 3000).getStatus() == StreamStatus.BROKEN);
 
             CheckResult nf = checker.check(base + "/notfound", 3000);
             check("404 => BROKEN", nf.getStatus() == StreamStatus.BROKEN && nf.getHttpCode() == 404);
@@ -281,6 +297,30 @@ public final class CoreSelfTest {
     }
 
     // ---------- أدوات ----------
+
+    private static void testCriticalFixes() {
+        List<M3uEntry> lower = M3uParser.parse(
+                "#EXTM3U\n#extinf:-1 GROUP-TITLE=\"News\",Channel\nhttp://e/live\n");
+        check("EXTINF بأحرف صغيرة", lower.size() == 1 && "Channel".equals(lower.get(0).getTitle()));
+        check("group-title دون حساسية لحالة الأحرف", "News".equals(lower.get(0).getGroupTitle()));
+
+        check("normalizeServer يقبل HTTP كبيرة وquery",
+                "http://Example.com".equals(
+                        XtreamSupport.normalizeServer("HTTP://Example.com/get.php?username=u")));
+        XtreamCredentials ipv6 = XtreamSupport.detectFromUrl(
+                "http://[::1]:8080/get.php?username=u&password=p");
+        check("Xtream IPv6 يحتفظ بالأقواس", ipv6 != null && "http://[::1]:8080".equals(ipv6.server));
+        check("Xtream كلمة مرور فارغة مرفوضة",
+                XtreamSupport.detectFromUrl("http://h/get.php?username=u&password=") == null);
+
+        List<PastedServer> labeled = SmartPasteAnalyzer.extract(
+                "http://h.example.com:8080\nUsername: a\nPassword: b\nUsername: c\nPassword: d");
+        check("لصق ذكي يستخرج حسابين موسومين",
+                labeled.stream().filter(x -> x.type == PastedType.XTREAM).count() == 2);
+        List<PastedServer> hls = SmartPasteAnalyzer.extract("http://cdn.example.com/channel.m3u8");
+        check("m3u8 منفرد يصنف بثاً",
+                hls.size() == 1 && hls.get(0).type == PastedType.STREAM_URL);
+    }
 
     private static void check(String name, boolean condition) {
         if (condition) {
