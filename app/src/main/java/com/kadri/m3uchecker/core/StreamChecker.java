@@ -33,6 +33,9 @@ public final class StreamChecker {
 
     public CheckResult check(String url, int timeoutMs) {
         long start = System.nanoTime();
+        // timeoutMs is an overall budget for the whole check, including
+        // redirects and reading the probe body, not a fresh budget per hop.
+        long deadlineNanos = start + Math.max(1, timeoutMs) * 1_000_000L;
 
         if (url == null || url.trim().isEmpty()) {
             return result(StreamStatus.BROKEN, -1, url, start, "رابط فارغ");
@@ -51,10 +54,15 @@ public final class StreamChecker {
         for (int redirect = 0; ; redirect++) {
             HttpURLConnection conn = null;
             try {
+                int remainingMs = remainingMs(deadlineNanos);
+                if (remainingMs <= 0) {
+                    return result(StreamStatus.BROKEN, -1, current, start,
+                            "انتهت المهلة الإجمالية (" + timeoutMs + " مللي ثانية)");
+                }
                 URL u = new URL(current);
                 conn = (HttpURLConnection) u.openConnection();
-                conn.setConnectTimeout(timeoutMs);
-                conn.setReadTimeout(timeoutMs);
+                conn.setConnectTimeout(remainingMs);
+                conn.setReadTimeout(remainingMs);
                 conn.setInstanceFollowRedirects(false);
                 conn.setRequestMethod("GET");
                 conn.setRequestProperty("User-Agent", USER_AGENT);
@@ -94,9 +102,17 @@ public final class StreamChecker {
                 }
 
                 if (code >= 200 && code < 300) {
-                    long bytesRead = probeBody(conn);
+                    Probe probe = probeBody(conn, deadlineNanos);
+                    if (probe.bytesRead <= 0) {
+                        return result(StreamStatus.BROKEN, code, current, start,
+                                "رد ناجح لكنه فارغ (رمز " + code + ")");
+                    }
+                    if (probe.looksLikeHtmlErrorPage()) {
+                        return result(StreamStatus.BROKEN, code, current, start,
+                                "رد HTML وليس بثاً (رمز " + code + ")");
+                    }
                     return result(StreamStatus.WORKING, code, current, start,
-                            "يستجيب بنجاح (رمز " + code + "، قُرئ " + bytesRead + " بايت)");
+                            "يستجيب بنجاح (رمز " + code + "، قُرئ " + probe.bytesRead + " بايت)");
                 }
 
                 return result(StreamStatus.BROKEN, code, current, start,
@@ -118,23 +134,56 @@ public final class StreamChecker {
         }
     }
 
-    /** يحاول قراءة بعض البايتات للتحقق أن الجسم يتدفق؛ لا يُفشل الفحص إن تعذّر. */
-    private static long probeBody(HttpURLConnection conn) {
-        long total = 0;
+    private static int remainingMs(long deadlineNanos) {
+        long remaining = deadlineNanos - System.nanoTime();
+        if (remaining <= 0) return 0;
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(1, remaining / 1_000_000L));
+    }
+
+    /** يقرأ بعض البايتات للتحقق أن الجسم يتدفق فعلاً، ضمن المهلة الإجمالية. */
+    private static Probe probeBody(HttpURLConnection conn, long deadlineNanos) {
+        Probe probe = new Probe();
         try {
+            int remaining = remainingMs(deadlineNanos);
+            if (remaining > 0) conn.setReadTimeout(remaining);
             InputStream in = conn.getInputStream();
             if (in != null) {
                 byte[] buf = new byte[8192];
                 int n;
-                while (total < PROBE_READ_LIMIT && (n = in.read(buf)) != -1) {
-                    total += n;
+                while (probe.bytesRead < PROBE_READ_LIMIT
+                        && remainingMs(deadlineNanos) > 0
+                        && (n = in.read(buf, 0,
+                                (int) Math.min(buf.length, PROBE_READ_LIMIT - probe.bytesRead))) != -1) {
+                    if (probe.headLength < probe.head.length) {
+                        int copy = Math.min(n, probe.head.length - probe.headLength);
+                        System.arraycopy(buf, 0, probe.head, probe.headLength, copy);
+                        probe.headLength += copy;
+                    }
+                    probe.bytesRead += n;
+                    // The first body chunk is enough to prove data is flowing
+                    // and to recognise an HTML error page. Waiting for more
+                    // would penalise slow live streams for no extra signal.
+                    if (probe.bytesRead > 0) break;
                 }
                 in.close();
             }
         } catch (IOException ignored) {
-            // الرد برمز 2xx كافٍ لاعتبار الرابط يعمل؛ فشل القراءة لا يغيّر التصنيف
+            // Keep whatever was read; the caller decides based on byte count.
         }
-        return total;
+        return probe;
+    }
+
+    private static final class Probe {
+        long bytesRead;
+        final byte[] head = new byte[512];
+        int headLength;
+
+        boolean looksLikeHtmlErrorPage() {
+            String text = new String(head, 0, headLength, java.nio.charset.StandardCharsets.UTF_8)
+                    .trim().toLowerCase(Locale.ROOT);
+            if (text.startsWith("#extm3u")) return false;
+            return text.startsWith("<!doctype html") || text.startsWith("<html");
+        }
     }
 
     private static boolean isRedirect(int code) {
