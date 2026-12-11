@@ -89,7 +89,10 @@ public class XtreamActivity extends BaseActivity {
         tvStatus.setText(getString(R.string.xtream_status) + ": " + statusText);
 
         // تاريخ الانتهاء + المدة المتبقية
-        if (info.noExpiry || info.expMillis < 0) {
+        if (info.expiryUnknown) {
+            tvExpiry.setText(getString(R.string.xtream_expiry) + ": " + getString(R.string.xtream_unknown));
+            tvDays.setText("");
+        } else if (info.noExpiry || info.expMillis < 0) {
             tvExpiry.setText(getString(R.string.xtream_expiry) + ": " + getString(R.string.xtream_no_expiry));
             tvDays.setText("");
         } else {
