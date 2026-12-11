@@ -26,6 +26,9 @@
 ```
 app/src/main/java/com/kadri/m3uchecker/
   MainActivity.java            الشاشة الرئيسية + التزامن + SAF + التصدير
+  XtreamActivity.java          شاشة فحص حساب Xtream
+  SmartPasteActivity.java      اللصق الذكي والفحص المتعدد
+  SettingsActivity.java        الإعدادات
   StreamAdapter.java           عرض النتائج
   core/
     M3uEntry.java              نموذج عنصر M3U
@@ -43,8 +46,9 @@ selftest/.../CoreSelfTest.java اختبار ذاتي مستقل (بدون Androi
 ./gradlew assembleDebug
 ```
 - `minSdk 24`، `compileSdk 34`، `targetSdk 34`، Java 17.
-- AGP `8.5.2`، Gradle `9.8.2` (عدّل حسب بيئتك).
+- AGP `8.5.2`، Gradle wrapper `8.9`.
 - الصلاحيات المطلوبة: `INTERNET`, `ACCESS_NETWORK_STATE`.
+- يسمح التطبيق بـ HTTP غير المشفر لأن كثيراً من سيرفرات Xtream/IPTV التي يفحصها المستخدم لا توفر HTTPS. بيانات الدخول المرسلة إلى سيرفر HTTP ليست مشفرة، لذا يُفضّل HTTPS متى توفر.
 
 ## اختبار النواة مستقلاً (بدون Android SDK)
 ```sh
@@ -54,7 +58,7 @@ javac -encoding UTF-8 --add-modules jdk.httpserver -d /tmp/m3u-out \
 java --add-modules jdk.httpserver -cp /tmp/m3u-out \
   com.kadri.m3uchecker.core.CoreSelfTest
 ```
-يشغّل 51 اختباراً على المحلّل والفاحص ضد خادم HTTP محلي حقيقي.
+يشغّل اختبارات النواة على المحلّل والفاحص ضد خادم HTTP محلي حقيقي.
 
 ## ملاحظة مهمة حول معنى "يعمل"
 الفحص على مستوى **HTTP/HTTPS**: "يعمل" = الخادم يستجيب برمز `2xx` ضمن المهلة، وليس ضمان
