@@ -119,10 +119,17 @@
                 android:text="@string/summary_idle" android:textColor="@color/text_primary" android:textSize="13sp" android:paddingBottom="6dp" />
             <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" />
-            <Button android:id="@+id/btnExport" style="@style/AppButtonSecondary"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/btn_export" android:drawableStart="@drawable/ic_export"
-                android:drawableTint="@color/primary" android:layout_marginTop="8dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:layout_marginTop="8dp">
+                <Button android:id="@+id/btnExport" style="@style/AppButtonSecondary"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/btn_export" android:drawableStart="@drawable/ic_export"
+                    android:drawableTint="@color/primary" android:textSize="12sp" />
+                <Button android:id="@+id/btnSaveWorkingTxt" style="@style/AppButtonSecondary"
+                    android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:text="@string/btn_save_working_txt" android:drawableStart="@drawable/ic_export"
+                    android:drawableTint="@color/primary" android:textSize="12sp" android:layout_marginStart="6dp" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- لصق ذكي + نسخ العاملة -->
