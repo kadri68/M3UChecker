@@ -101,7 +101,7 @@ public final class XtreamClient {
             conn.setConnectTimeout(timeoutMs);
             conn.setReadTimeout(timeoutMs);
             conn.setRequestMethod("GET");
-            conn.setRequestProperty("User-Agent", "M3UChecker/1.0");
+            conn.setRequestProperty("User-Agent", "M3UChecker/1.2");
             conn.setRequestProperty("Accept", "application/json,*/*");
             conn.setInstanceFollowRedirects(false); // نعالج يدوياً (http↔https)
             try {
