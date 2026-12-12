@@ -23,7 +23,7 @@ public final class StreamChecker {
     public static final int DEFAULT_TIMEOUT_MS = 8000;
     private static final int MAX_REDIRECTS = 5;
     private static final int PROBE_READ_LIMIT = 64 * 1024; // بايتات تُقرأ للتحقق أن الجسم يتدفق
-    private static final String USER_AGENT = "M3UChecker/1.0 (Android)";
+    private static final String USER_AGENT = "M3UChecker/1.2 (Android)";
 
     public StreamChecker() { }
 
