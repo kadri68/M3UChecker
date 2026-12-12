@@ -21,6 +21,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.kadri.m3uchecker.core.CheckResult;
+import com.kadri.m3uchecker.core.ExportNames;
 import com.kadri.m3uchecker.core.M3uEntry;
 import com.kadri.m3uchecker.core.M3uParser;
 import com.kadri.m3uchecker.core.PlaylistExporter;
@@ -48,6 +49,7 @@ public class MainActivity extends BaseActivity {
     private static final int REQ_PICK_M3U = 1;
     private static final int REQ_EXPORT_M3U = 2;
     private static final int REQ_SETTINGS = 3;
+    private static final int REQ_SAVE_TXT = 4;
     private static final int MAX_PLAYLIST_BYTES = 20 * 1024 * 1024;
     private static final long RENDER_THROTTLE_MS = 300;
 
@@ -76,6 +78,7 @@ public class MainActivity extends BaseActivity {
     private final StreamChecker checker = new StreamChecker();
 
     private XtreamCredentials lastXtream; // مرصود من آخر مصدر
+    private String pendingTxtContent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -99,6 +102,7 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.btnLang).setOnClickListener(v -> toggleLanguage());
         findViewById(R.id.btnSmartPaste).setOnClickListener(v -> startActivity(new android.content.Intent(this, SmartPasteActivity.class)));
         findViewById(R.id.btnCopyWorking).setOnClickListener(v -> copyWorking());
+        findViewById(R.id.btnSaveWorkingTxt).setOnClickListener(v -> saveWorkingTxt());
 
         Intent incoming = getIntent();
         if (incoming != null && Intent.ACTION_VIEW.equals(incoming.getAction()) && incoming.getData() != null) {
@@ -274,6 +278,8 @@ public class MainActivity extends BaseActivity {
             readUriInBackground(data.getData(), true);
         } else if (requestCode == REQ_EXPORT_M3U && resultCode == RESULT_OK && data != null && data.getData() != null) {
             writeExport(data.getData());
+        } else if (requestCode == REQ_SAVE_TXT && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            writeWorkingTxt(data.getData());
         } else if (requestCode == REQ_SETTINGS) {
             recreate(); // تطبيق اللغة/السمة/حجم الخط الجديدة
         }
@@ -321,7 +327,7 @@ public class MainActivity extends BaseActivity {
             conn.setConnectTimeout(timeoutMs);
             conn.setReadTimeout(timeoutMs);
             conn.setRequestMethod("GET");
-            conn.setRequestProperty("User-Agent", "M3UChecker/1.1");
+            conn.setRequestProperty("User-Agent", "M3UChecker/1.2");
             conn.setInstanceFollowRedirects(false);
             try {
                 int code = conn.getResponseCode();
@@ -465,6 +471,38 @@ public class MainActivity extends BaseActivity {
             out.flush();
             toast(getString(R.string.msg_exported));
         } catch (Exception e) { toast(getString(R.string.msg_export_error)); }
+    }
+
+    /** حفظ روابط كل الشغال في ملف TXT باسم Playlists مع تاريخ ووقت اليوم. */
+    private void saveWorkingTxt() {
+        List<M3uEntry> working = collectWorking();
+        if (working.isEmpty()) { toast(getString(R.string.msg_no_working)); return; }
+        StringBuilder sb = new StringBuilder();
+        for (M3uEntry e : working) sb.append(e.getUrl()).append("\n");
+        pendingTxtContent = sb.toString();
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("text/plain");
+        intent.putExtra(Intent.EXTRA_TITLE, ExportNames.playlistsTxtFileName(System.currentTimeMillis()));
+        try { startActivityForResult(intent, REQ_SAVE_TXT); }
+        catch (Exception e) { toast(getString(R.string.msg_export_error)); }
+    }
+
+    private void writeWorkingTxt(Uri uri) {
+        String content = pendingTxtContent;
+        pendingTxtContent = null;
+        if (content == null) return;
+        new Thread(() -> {
+            boolean ok;
+            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                if (out == null) throw new java.io.IOException("null stream");
+                out.write(content.getBytes(StandardCharsets.UTF_8));
+                out.flush();
+                ok = true;
+            } catch (Exception e) { ok = false; }
+            boolean success = ok;
+            mainHandler.post(() -> toast(getString(success ? R.string.msg_txt_saved : R.string.msg_export_error)));
+        }).start();
     }
 
     /**
