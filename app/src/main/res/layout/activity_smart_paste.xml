@@ -27,6 +27,11 @@
         <TextView android:id="@+id/tvCounts" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/text_primary" android:paddingTop="10dp" />
         <ProgressBar android:id="@+id/progressBlob" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="0" android:layout_marginTop="4dp" />
 
+        <Button android:id="@+id/btnSaveWorkingTxt" style="@style/AppButtonSecondary"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/btn_save_working_txt" android:layout_marginTop="8dp"
+            android:drawableStart="@drawable/ic_export" android:drawableTint="@color/primary" />
+
         <LinearLayout android:id="@+id/listResults" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="10dp" />
 
     </LinearLayout>

@@ -8,11 +8,13 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import com.kadri.m3uchecker.core.LatinDigits;
 import com.kadri.m3uchecker.core.XtreamCredentials;
 import com.kadri.m3uchecker.core.XtreamSupport;
 
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.Locale;
 
 /** شاشة فحص صلاحية سيرفر Xtream (دالة فحص قوية عبر player_api.php). */
 public class XtreamActivity extends BaseActivity {
@@ -96,8 +98,8 @@ public class XtreamActivity extends BaseActivity {
             tvExpiry.setText(getString(R.string.xtream_expiry) + ": " + getString(R.string.xtream_no_expiry));
             tvDays.setText("");
         } else {
-            DateFormat fmt = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT);
-            tvExpiry.setText(getString(R.string.xtream_expiry) + ": " + fmt.format(new Date(info.expMillis)));
+            DateFormat fmt = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.getDefault());
+            tvExpiry.setText(getString(R.string.xtream_expiry) + ": " + LatinDigits.normalize(fmt.format(new Date(info.expMillis))));
             long now = System.currentTimeMillis();
             if (info.expMillis <= now) {
                 tvDays.setText(getString(R.string.xtream_expired));
@@ -114,8 +116,8 @@ public class XtreamActivity extends BaseActivity {
 
         // اتصالات
         StringBuilder conn = new StringBuilder();
-        conn.append(getString(R.string.xtream_max_conn, info.maxConnections.isEmpty() ? "?" : info.maxConnections));
-        conn.append("   ").append(getString(R.string.xtream_active_conn, info.activeConnections.isEmpty() ? "?" : info.activeConnections));
+        conn.append(getString(R.string.xtream_max_conn, info.maxConnections.isEmpty() ? "?" : LatinDigits.normalize(info.maxConnections)));
+        conn.append("   ").append(getString(R.string.xtream_active_conn, info.activeConnections.isEmpty() ? "?" : LatinDigits.normalize(info.activeConnections)));
         tvConn.setText(conn.toString());
 
         // server_info
@@ -123,7 +125,7 @@ public class XtreamActivity extends BaseActivity {
             StringBuilder srv = new StringBuilder();
             if (!info.serverProtocol.isEmpty()) srv.append(info.serverProtocol).append("://");
             if (!info.serverUrl.isEmpty()) srv.append(info.serverUrl);
-            if (!info.serverPort.isEmpty()) srv.append(":").append(info.serverPort);
+            if (!info.serverPort.isEmpty()) srv.append(":").append(LatinDigits.normalize(info.serverPort));
             if (!info.timezone.isEmpty()) srv.append(" • ").append(info.timezone);
             tvServer.setText(srv.toString());
         }

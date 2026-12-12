@@ -27,6 +27,7 @@ public final class CoreSelfTest {
         testExpDate();
         testScattered();
         testCriticalFixes();
+        testLatinDigitsQrAndExportNames();
 
         System.out.println("=====================================");
         System.out.println("النتيجة: نجح " + passed + "، فشل " + failed);
@@ -320,6 +321,31 @@ public final class CoreSelfTest {
         List<PastedServer> hls = SmartPasteAnalyzer.extract("http://cdn.example.com/channel.m3u8");
         check("m3u8 منفرد يصنف بثاً",
                 hls.size() == 1 && hls.get(0).type == PastedType.STREAM_URL);
+    }
+
+    private static void testLatinDigitsQrAndExportNames() {
+        check("أرقام عربية مشرقية تصبح لاتينية",
+                "0123456789".equals(LatinDigits.normalize("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")));
+        check("أرقام فارسية تصبح لاتينية",
+                "123".equals(LatinDigits.normalize("\u06F1\u06F2\u06F3")));
+        check("نص بلا أرقام عربية يبقى كما هو",
+                "abc 123".equals(LatinDigits.normalize("abc 123")));
+
+        String name = ExportNames.playlistsTxtFileName(1_765_000_000_000L);
+        check("اسم ملف Playlists بتاريخ ووقت وأرقام لاتينية",
+                name.matches("Playlists_\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}\\.txt"));
+        check("اسم ملف آمن", "user_1".equals(ExportNames.safeFileBase("user/1", "x")));
+
+        QrCode qr = QrCode.encodeText(
+                "http://example.com:8080/get.php?username=user1&password=pass1&type=m3u&output=ts",
+                QrCode.Ecc.MEDIUM);
+        check("QR بحجم صالح", qr.size >= 21 && (qr.size - 17) % 4 == 0);
+        check("QR نمط الباحث في الزوايا",
+                qr.getModule(0, 0) && qr.getModule(6, 0) && !qr.getModule(7, 0)
+                        && qr.getModule(0, 6) && qr.getModule(qr.size - 1, 0));
+        StringBuilder longUrl = new StringBuilder("http://example.com/get.php?username=");
+        for (int i = 0; i < 160; i++) longUrl.append('a');
+        check("QR لرابط طويل", QrCode.encodeText(longUrl.toString(), QrCode.Ecc.MEDIUM).size > qr.size);
     }
 
     private static void check(String name, boolean condition) {

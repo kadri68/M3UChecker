@@ -19,8 +19,12 @@ public final class LocaleHelper {
         } else if (Prefs.LANG_EN.equals(lang)) {
             locale = new Locale("en");
         } else {
-            locale = null; // لغة النظام
+            locale = base.getResources().getConfiguration().getLocales().get(0); // لغة النظام
+            if (locale == null) locale = Locale.getDefault();
         }
+        // الأرقام اللاتينية (0-9) دائماً، في العربية والإنجليزية ولغة النظام
+        locale = new Locale.Builder().setLocale(locale)
+                .setUnicodeLocaleKeyword("nu", "latn").build();
 
         Configuration config = new Configuration(base.getResources().getConfiguration());
 
@@ -30,11 +34,9 @@ public final class LocaleHelper {
         float appScale = Prefs.fontScale(base);
         config.fontScale = systemScale * appScale;
 
-        if (locale != null) {
-            Locale.setDefault(locale);
-            config.setLocale(locale);
-            config.setLayoutDirection(locale);
-        }
+        Locale.setDefault(locale);
+        config.setLocale(locale);
+        config.setLayoutDirection(locale);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
             return base.createConfigurationContext(config);
