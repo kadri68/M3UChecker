@@ -105,4 +105,16 @@
     <string name="settings_parallelism">عدد الفحوصات المتوازية</string>
     <string name="settings_save">حفظ</string>
     <string name="msg_settings_saved">تم حفظ الإعدادات</string>
+    <string name="btn_copy_link">نسخ الرابط</string>
+    <string name="btn_save_qr">حفظ QR</string>
+    <string name="btn_play_server">تشغيل</string>
+    <string name="btn_download_m3u">تحميل M3U</string>
+    <string name="btn_save_working_txt">حفظ قائمة الشغال (TXT)</string>
+    <string name="msg_link_copied">تم نسخ الرابط</string>
+    <string name="msg_qr_saved">تم حفظ رمز QR</string>
+    <string name="msg_qr_error">تعذّر إنشاء رمز QR</string>
+    <string name="msg_no_player">لا يوجد مشغّل لهذا الرابط</string>
+    <string name="msg_m3u_saved">تم حفظ ملف M3U</string>
+    <string name="msg_txt_saved">تم حفظ قائمة الشغال</string>
+    <string name="msg_downloading">جارٍ التحميل…</string>
 </resources>
