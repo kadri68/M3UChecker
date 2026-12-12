@@ -105,4 +105,16 @@
     <string name="settings_parallelism">Parallel checks</string>
     <string name="settings_save">Save</string>
     <string name="msg_settings_saved">Settings saved</string>
+    <string name="btn_copy_link">Copy link</string>
+    <string name="btn_save_qr">Save QR</string>
+    <string name="btn_play_server">Play</string>
+    <string name="btn_download_m3u">Download M3U</string>
+    <string name="btn_save_working_txt">Save working list (TXT)</string>
+    <string name="msg_link_copied">Link copied</string>
+    <string name="msg_qr_saved">QR code saved</string>
+    <string name="msg_qr_error">Could not create the QR code</string>
+    <string name="msg_no_player">No player app found for this link</string>
+    <string name="msg_m3u_saved">M3U file saved</string>
+    <string name="msg_txt_saved">Working list saved</string>
+    <string name="msg_downloading">Downloading…</string>
 </resources>
